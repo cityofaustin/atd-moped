@@ -1,21 +1,17 @@
 import { useState } from "react";
+import { type MopedProjectFilesQuery } from "src/gql/graphql";
 
-/**
- * Checks if the field is a string and returns its length
- * @param {any} value - The value in question
- * @return {number} field length or 0 if field is null or not a string
- */
-const fieldLength = (value) => {
-  if (value !== null && typeof value === "string") {
+type MopedProjectFileTypes = MopedProjectFilesQuery["moped_file_types"][number]
+
+// Checks if the field is a string and returns its length or 0 if field is null
+const fieldLength = (value: string | null) => {
+  if (value !== null) {
     return value.length;
   }
   return 0;
 };
 
-/**
- * Hook that manages file upload form state and logic
- * @returns {Object} form state, handlers, fileReady, buildFileBundle, clearState
- */
+// Hook that manages file upload form state and logic
 export const useFileUploadForm = () => {
   /**
    * @constant {string} fileName - Contains a human-readable file name
@@ -28,9 +24,9 @@ export const useFileUploadForm = () => {
    * @constant {string} externalFileLink - external file location string
    */
   const [fileName, setFileName] = useState(null);
-  const [fileType, setFileType] = useState("");
+  const [fileType, setFileType] = useState<MopedProjectFileTypes["id"] | "">(""); // dataLookups?.moped_file_types
   const [fileDescription, setFileDescription] = useState(null);
-  const [fileKey, setFileKey] = useState(null);
+  const [fileKey, setFileKey] = useState<string|null>(null);
   const [fileObject, setFileObject] = useState(null);
   const [externalFile, setExternalFile] = useState(false);
   const [externalFileLink, setExternalFileLink] = useState(null);
@@ -89,19 +85,12 @@ export const useFileUploadForm = () => {
     }
   };
 
-  /**
-   * Logic that needs to be run after the file has been uploaded to S3
-   * @param {string} fileKey - The name of the file in S3
-   */
-  const handleOnFileProcessed = (fileKey) => {
+  // Logic that needs to be run after the file has been uploaded to S3
+  const handleOnFileProcessed = (fileKey: string) => {
     setFileKey(fileKey);
   };
 
-  /**
-   * Logic that needs to be run after a file has been added to the uploader
-   * @param error
-   * @param file
-   */
+  // Logic that needs to be run after a file has been added to the uploader
   const handleOnFileAdded = (error, file) => {
     if (error === null) {
       setFileObject(file);
