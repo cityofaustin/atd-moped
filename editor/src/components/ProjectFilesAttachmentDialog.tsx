@@ -1,11 +1,42 @@
-import React, { useState } from "react";
-import { useMutation } from "@apollo/client";
+import { useState } from "react";
+import { useMutation, type DocumentNode } from "@apollo/client";
 import { Box, Tabs, Tab } from "@mui/material";
 
 import FileUploadSingle from "src/components/FileUpload/FileUploadSingle";
 import FormDialog from "src/components/FormDialog";
 import { useFileUploadForm } from "src/components/FileUpload/useFileUploadForm";
 import AttachExistingFileTable from "src/views/projects/projectView/ProjectFunding/AttachExistingFileTable";
+import type { HandleSnackbar } from "src/components/useFeedbackSnackbar";
+
+/** Dialog for attaching files to records in data grid table, used in funding and work activities */
+interface ProjectFilesAttachmentDialogProps {
+  /** ID of the project to which the record (and thus file attachment) belongs */
+  projectId: number;
+  /** ID of the record to which files are being attached/detached */
+  fileAttachmentId: number;
+  /** Snackbar handler function for user feedback on success/failure of attaching/detaching files */
+  handleSnackbar: HandleSnackbar;
+  /** Boolean state for whether the dialog is open */
+  isFileAttachmentDialogOpen: boolean;
+  /** Fires when closing this dialog */
+  onClose: () => void;
+  /** Refetch project data after attaching/detaching files */
+  refetch: () => void;
+  /** Lookup data for file types */
+  dataLookups: any; // array
+  /** the graphql mutation used to add a new file */
+  addFileMutation: DocumentNode;
+  /** the graphql mutation used to associate an existing file with the record */
+  existingFileMutation: DocumentNode;
+  /** file type relationship name */
+  filesType:
+    "moped_funding_files" | "ecapris_funding_files" | "work_activity_files";
+  /** additional file specific information needed in mutation */
+  fileConnectionData: any;
+  /**  */
+  fileAttachmentParentRecord: any;
+}
+
 
 function AttachmentTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -39,21 +70,6 @@ function a11yProps(index) {
   };
 }
 
-/**
- * Dialog for attaching files to records in data grid table, used in funding and work activities
- * @param {number} projectId - ID of the project to which the record (and thus file attachment) belongs
- * @param {number} fileAttachmentId - ID of the record to which files are being attached/detached
- * @param {function} handleSnackbar - Snackbar handler function for user feedback on success/failure of attaching/detaching files
- * @param {boolean} isFileAttachmentDialogOpen - Boolean state for whether the dialog is open
- * @param {function} onClose - Fires when closing this dialog
- * @param {function} refetch - Refetch project data after attaching/detaching files
- * @param {Array} dataLookups - Lookup data for file types
- * @param {function} addFileMutation - the graphql mutation used to add a new file
- * @param {function} existingFileMutation - the graphql mutation used to associate an existing file with the record
- * @param {string} filesType - file type relationship name, one of moped_funding_files, ecapris_funding_files or work_activity_files
- * @param {object} fileConnectionData - additional file specific information needed in mutation
- * @returns {JSX.Element}
- */
 const ProjectFilesAttachmentDialog = ({
   projectId,
   handleSnackbar,
@@ -66,7 +82,7 @@ const ProjectFilesAttachmentDialog = ({
   filesType,
   fileConnectionData,
   fileAttachmentParentRecord,
-}) => {
+}: ProjectFilesAttachmentDialogProps) => {
   const [addFileAttachment, { loading: addFileLoading }] =
     useMutation(addFileMutation);
   const [attachExistingFile, { loading: attachFileLoading }] =
@@ -189,11 +205,14 @@ const ProjectFilesAttachmentDialog = ({
           </Tabs>
         </Box>
         <AttachmentTabPanel value={tabValue} index={0}>
-          <FileUploadSingle
-            projectId={projectId}
-            fileTypesLookup={dataLookups?.moped_file_types ?? []}
-            {...formProps}
-          />
+          {
+            // @ts-expect-error Migrating ProjectFilesAttachmentDialog to TS captured in issue #29892
+            <FileUploadSingle
+              projectId={projectId}
+              fileTypesLookup={dataLookups?.moped_file_types ?? []}
+              {...formProps}
+            />
+          }
         </AttachmentTabPanel>
         <AttachmentTabPanel value={tabValue} index={1}>
           <AttachExistingFileTable

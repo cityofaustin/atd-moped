@@ -650,7 +650,6 @@ const ProjectFundingTable = ({
         />
       )}
       {isFileAttachmentDialogOpen && fileAttachmentParentRecord && (
-        // @ts-expect-error Migrating ProjectFilesAttachmentDialog to TS captured in issue #29892
         <ProjectFilesAttachmentDialog
           projectId={projectId}
           isFileAttachmentDialogOpen={isFileAttachmentDialogOpen}
