@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useMutation, type DocumentNode } from "@apollo/client";
 import { Box, Tabs, Tab, type TabsProps } from "@mui/material";
 
@@ -7,14 +7,13 @@ import FormDialog from "src/components/FormDialog";
 import { useFileUploadForm } from "src/components/FileUpload/useFileUploadForm";
 import AttachExistingFileTable from "src/views/projects/projectView/ProjectFunding/AttachExistingFileTable";
 import type { HandleSnackbar } from "src/components/useFeedbackSnackbar";
-import { type MopedProjectFilesQuery } from "src/gql/graphql";
+import { type GetFundingLookupsQuery } from "src/gql/graphql";
+import { type FundingRowForGrid, type FileConnectionData } from "src/views/projects/projectView/ProjectFunding/helpers";
 
 /** Dialog for attaching files to records in data grid table, used in funding and work activities */
 interface ProjectFilesAttachmentDialogProps {
   /** ID of the project to which the record (and thus file attachment) belongs */
   projectId: number;
-  /** ID of the record to which files are being attached/detached */
-  fileAttachmentId: number;
   /** Snackbar handler function for user feedback on success/failure of attaching/detaching files */
   handleSnackbar: HandleSnackbar;
   /** Boolean state for whether the dialog is open */
@@ -24,7 +23,7 @@ interface ProjectFilesAttachmentDialogProps {
   /** Refetch project data after attaching/detaching files */
   refetch: () => void;
   /** Lookup data for file types */
-  dataLookups: MopedProjectFilesQuery;
+  dataLookups: GetFundingLookupsQuery;
   /** the graphql mutation used to add a new file */
   addFileMutation: DocumentNode;
   /** the graphql mutation used to associate an existing file with the record */
@@ -33,15 +32,24 @@ interface ProjectFilesAttachmentDialogProps {
   filesType:
     "moped_funding_files" | "ecapris_funding_files" | "work_activity_files";
   /** additional file specific information needed in mutation */
-  fileConnectionData: any;
+  fileConnectionData: FileConnectionData | null;
   /**  */
-  fileAttachmentParentRecord: any;
+  fileAttachmentParentRecord: FundingRowForGrid;
 }
 
+interface AttachmentTabPanelProps {
+  children: React.ReactNode;
+  /** tabValue in state, which tab is actively selected and rendered */
+  value: number;
+  /** tab index  */
+  index: number;
+}
 
-function AttachmentTabPanel(props) {
-  const { children, value, index, ...other } = props;
-
+function AttachmentTabPanel({
+  children,
+  value,
+  index,
+}: AttachmentTabPanelProps) {
   return (
     <div
       role="tabpanel"
@@ -57,7 +65,6 @@ function AttachmentTabPanel(props) {
         display: value === index ? "inherit" : "none",
         width: "100%",
       }}
-      {...other}
     >
       {<Box sx={{ p: 0 }}>{children}</Box>}
     </div>
@@ -154,10 +161,10 @@ const ProjectFilesAttachmentDialog = ({
       variables: {
         object: {
           file_id: existingFileIdToAttach,
-          entity_id: fileConnectionData.entityId,
+          entity_id: fileConnectionData?.entityId,
           is_deleted: false,
-          ...(fileConnectionData.project_id && {
-            project_id: fileConnectionData.project_id,
+          ...(fileConnectionData?.project_id && {
+            project_id: fileConnectionData?.project_id,
           }),
         },
       },

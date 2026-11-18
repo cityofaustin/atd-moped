@@ -24,7 +24,7 @@ export const useFileUploadForm = () => {
    * @constant {string} externalFileLink - external file location string
    */
   const [fileName, setFileName] = useState(null);
-  const [fileType, setFileType] = useState<MopedProjectFileTypes["id"] | "">(""); // dataLookups?.moped_file_types
+  const [fileType, setFileType] = useState<MopedProjectFileTypes["id"] | "">("");
   const [fileDescription, setFileDescription] = useState(null);
   const [fileKey, setFileKey] = useState<string|null>(null);
   const [fileObject, setFileObject] = useState(null);
