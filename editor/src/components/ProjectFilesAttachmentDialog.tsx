@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useMutation, type DocumentNode } from "@apollo/client";
-import { Box, Tabs, Tab } from "@mui/material";
+import { Box, Tabs, Tab, type TabsProps } from "@mui/material";
 
 import FileUploadSingle from "src/components/FileUpload/FileUploadSingle";
 import FormDialog from "src/components/FormDialog";
 import { useFileUploadForm } from "src/components/FileUpload/useFileUploadForm";
 import AttachExistingFileTable from "src/views/projects/projectView/ProjectFunding/AttachExistingFileTable";
 import type { HandleSnackbar } from "src/components/useFeedbackSnackbar";
+import { type MopedProjectFilesQuery } from "src/gql/graphql";
 
 /** Dialog for attaching files to records in data grid table, used in funding and work activities */
 interface ProjectFilesAttachmentDialogProps {
@@ -23,7 +24,7 @@ interface ProjectFilesAttachmentDialogProps {
   /** Refetch project data after attaching/detaching files */
   refetch: () => void;
   /** Lookup data for file types */
-  dataLookups: any; // array
+  dataLookups: MopedProjectFilesQuery;
   /** the graphql mutation used to add a new file */
   addFileMutation: DocumentNode;
   /** the graphql mutation used to associate an existing file with the record */
@@ -63,7 +64,7 @@ function AttachmentTabPanel(props) {
   );
 }
 
-function a11yProps(index) {
+function a11yProps(index: number) {
   return {
     id: `attachment-tab-${index}`,
     "aria-controls": `attachment-tabpanel-${index}`,
@@ -138,7 +139,7 @@ const ProjectFilesAttachmentDialog = ({
   /* Tabs state and handlers */
   const [tabValue, setTabValue] = useState(0);
 
-  const handleChange = (_, newValue) => {
+  const handleChange: TabsProps["onChange"] = (_, newValue: number) => {
     setTabValue(newValue);
   };
 
@@ -206,7 +207,6 @@ const ProjectFilesAttachmentDialog = ({
         </Box>
         <AttachmentTabPanel value={tabValue} index={0}>
           {
-            // @ts-expect-error Migrating ProjectFilesAttachmentDialog to TS captured in issue #29892
             <FileUploadSingle
               projectId={projectId}
               fileTypesLookup={dataLookups?.moped_file_types ?? []}
