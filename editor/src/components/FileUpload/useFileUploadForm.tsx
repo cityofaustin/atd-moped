@@ -3,6 +3,15 @@ import { type MopedProjectFilesQuery } from "src/gql/graphql";
 
 type MopedProjectFileTypes = MopedProjectFilesQuery["moped_file_types"][number]
 
+export type FileUploadFileBundle ={
+    name: string,
+    type: string, // refine?
+    description: string | null,
+    key: string,
+    file: fileObject,
+    url: string | null,
+}
+
 // Checks if the field is a string and returns its length or 0 if field is null
 const fieldLength = (value: string | null) => {
   if (value !== null) {
@@ -93,6 +102,7 @@ export const useFileUploadForm = () => {
   // Logic that needs to be run after a file has been added to the uploader
   const handleOnFileAdded = (error, file) => {
     if (error === null) {
+      console.log(file)
       setFileObject(file);
     }
   };
