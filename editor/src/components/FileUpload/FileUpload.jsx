@@ -134,8 +134,7 @@ const FileUpload = (props) => {
   const handleFileAdded = (error, file) => {
     if (error) {
       setErrors([
-        `Error attempting to add file '${file.filename}'. \
-        Please reload your page and try again or contact the Data & Technology Services department. Feedback message: ${errors}`,
+        `Error attempting to add file '${file.filename}'. Please reload your page and try again or contact the Data & Technology Services department. Feedback message: ${errors}`,
       ]);
       return;
     }
