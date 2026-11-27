@@ -157,7 +157,9 @@ const FileUpload = (props) => {
    * @return {{abort: abort}}
    */
   const handleProcessing = (
+    fieldName,
     file,
+    metadata,
     load,
     error,
     progress,
