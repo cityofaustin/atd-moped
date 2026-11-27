@@ -169,7 +169,8 @@ const FileUpload = (props) => {
 
     // First, retrieve the signature from state that we got from S3
     const fileSignature = fileSignatures[file.name];
-    console.log(file.name)
+    console.log(file)
+    console.log(file.name, "line 173")
 
     // If the signature is invalid, might as well stop it!
     if (fileSignature == null) {
