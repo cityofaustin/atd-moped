@@ -94,7 +94,6 @@ const FileUpload = (props) => {
               .then((data) => {
                 setErrors([]);
                 if (data?.credentials) {
-                  console.log(JSON.stringify(data))
                   const newFileSignatureState = { ...fileSignatures };
                   newFileSignatureState[item.filename] = data.credentials;
                   setFileSignatures(newFileSignatureState);
@@ -133,7 +132,6 @@ const FileUpload = (props) => {
    * @param {Object} file - The file object, including metadata.
    */
   const handleFileAdded = (error, file) => {
-    console.log("file", file)
     if (error) {
       setErrors([
         `Error attempting to add file '${file.filename}'. \
@@ -149,7 +147,9 @@ const FileUpload = (props) => {
 
   /**
    * Processes a single file upload event
+   * @param {string} fieldName - The name of the input field
    * @param {string} file - The name of the file
+   * @param {Object} metadata - The file metadata
    * @function load - Load function callback
    * @function error - Error function callback
    * @function progress - Progress function callback
@@ -165,14 +165,12 @@ const FileUpload = (props) => {
     progress,
     abort
   ) => {
-    // fieldName is the name of the input field (filepond)
+    // fieldName is the name of the input field: "filepond"
     // file is the actual file object to send
     const formData = new FormData();
 
     // First, retrieve the signature from state that we got from S3
     const fileSignature = fileSignatures[file.name];
-    console.log(file)
-    console.log(file.name, "line 173")
 
     // If the signature is invalid, might as well stop it!
     if (fileSignature == null) {
@@ -222,7 +220,6 @@ const FileUpload = (props) => {
       }
     };
 
-    console.log("formData ", JSON.stringify(formData))
     request.send(formData);
 
     // Should expose an abort method so the request can be cancelled
