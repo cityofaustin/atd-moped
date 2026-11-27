@@ -149,9 +149,7 @@ const FileUpload = (props) => {
 
   /**
    * Processes a single file upload event
-   * @param {string} fieldName - The name of the input field
    * @param {string} file - The name of the file
-   * @param {Object} metadata - The file metadata
    * @function load - Load function callback
    * @function error - Error function callback
    * @function progress - Progress function callback
@@ -159,9 +157,7 @@ const FileUpload = (props) => {
    * @return {{abort: abort}}
    */
   const handleProcessing = (
-    fieldName,
     file,
-    metadata,
     load,
     error,
     progress,
