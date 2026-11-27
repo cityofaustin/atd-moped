@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { type MopedProjectFilesQuery } from "src/gql/graphql";
+import type { FilePondFile } from "filepond";
 
-type MopedProjectFileTypes = MopedProjectFilesQuery["moped_file_types"][number]
+type MopedProjectFileTypes = MopedProjectFilesQuery["moped_file_types"][number];
 
-export type FileUploadFileBundle ={
-    name: string,
-    type: string, // refine?
-    description: string | null,
-    key: string,
-    file: fileObject,
-    url: string | null,
-}
+export type FileUploadFileBundle = {
+  name: string;
+  type: string; // refine?
+  description: string | null;
+  key: string;
+  file: FilePondFile;
+  url: string | null;
+};
 
 // Checks if the field is a string and returns its length or 0 if field is null
 const fieldLength = (value: string | null) => {
@@ -33,9 +34,11 @@ export const useFileUploadForm = () => {
    * @constant {string} externalFileLink - external file location string
    */
   const [fileName, setFileName] = useState(null);
-  const [fileType, setFileType] = useState<MopedProjectFileTypes["id"] | "">("");
+  const [fileType, setFileType] = useState<MopedProjectFileTypes["id"] | "">(
+    ""
+  );
   const [fileDescription, setFileDescription] = useState(null);
-  const [fileKey, setFileKey] = useState<string|null>(null);
+  const [fileKey, setFileKey] = useState<string | null>(null);
   const [fileObject, setFileObject] = useState(null);
   const [externalFile, setExternalFile] = useState(false);
   const [externalFileLink, setExternalFileLink] = useState(null);
