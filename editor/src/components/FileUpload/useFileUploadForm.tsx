@@ -1,17 +1,8 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { type MopedProjectFilesQuery } from "src/gql/graphql";
-import type { FilePondFile } from "filepond";
+import type { FilePondFile, FilePondErrorDescription } from "filepond";
 
 type MopedProjectFileTypes = MopedProjectFilesQuery["moped_file_types"][number];
-
-export type FileUploadFileBundle = {
-  name: string;
-  type: string; // refine?
-  description: string | null;
-  key: string;
-  file: FilePondFile;
-  url: string | null;
-};
 
 // Checks if the field is a string and returns its length or 0 if field is null
 const fieldLength = (value: string | null) => {
@@ -33,15 +24,15 @@ export const useFileUploadForm = () => {
    * @constant {bool} externalFile - True if user toggled external file switch
    * @constant {string} externalFileLink - external file location string
    */
-  const [fileName, setFileName] = useState(null);
+  const [fileName, setFileName] = useState<string | null>(null);
   const [fileType, setFileType] = useState<MopedProjectFileTypes["id"] | "">(
     ""
   );
-  const [fileDescription, setFileDescription] = useState(null);
+  const [fileDescription, setFileDescription] = useState<string | null>(null);
   const [fileKey, setFileKey] = useState<string | null>(null);
-  const [fileObject, setFileObject] = useState(null);
+  const [fileObject, setFileObject] = useState<FilePondFile | null>(null);
   const [externalFile, setExternalFile] = useState(false);
-  const [externalFileLink, setExternalFileLink] = useState(null);
+  const [externalFileLink, setExternalFileLink] = useState<string | null>(null);
 
   const fileReady = externalFile
     ? fieldLength(fileName) > 0 &&
@@ -74,23 +65,25 @@ export const useFileUploadForm = () => {
     setExternalFileLink(null);
   };
 
-  const handleFileNameChange = (e) => {
+  const handleFileNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFileName(e.target.value.trim());
   };
 
-  const handleFileDescriptionChange = (e) => {
+  const handleFileDescriptionChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     setFileDescription(e.target.value.trim());
   };
 
-  const handleFileTypeChange = (e) => {
-    setFileType(e.target.value);
+  const handleFileTypeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFileType(Number(e.target.value));
   };
 
-  const handleExternalLinkChange = (e) => {
+  const handleExternalLinkChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setExternalFileLink(e.target.value.trim());
   };
 
-  const handleToggleChange = (e) => {
+  const handleToggleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setExternalFile(e.target.checked);
     if (!e.target.checked) {
       setExternalFileLink(null);
@@ -103,9 +96,11 @@ export const useFileUploadForm = () => {
   };
 
   // Logic that needs to be run after a file has been added to the uploader
-  const handleOnFileAdded = (error, file) => {
+  const handleOnFileAdded = (
+    error: FilePondErrorDescription,
+    file: FilePondFile
+  ) => {
     if (error === null) {
-      console.log(file)
       setFileObject(file);
     }
   };
