@@ -10,23 +10,34 @@ import {
   Switch,
 } from "@mui/material";
 import FileUpload from "src/components/FileUpload/FileUpload";
+import { type GetFundingLookupsQuery } from "src/gql/graphql";
 
-/**
- * Form for uploading a single file to S3 and saving the file metadata to the database
- * @param {number} projectId - integer representing the project id. This is used to generate the S3 presigned URL for file upload
- * @param {Object[]} fileTypesLookup - array of file types lookup options
- * @param {string} fileType- Contains an integer representing file type (see moped_file_types DB table)
- * @param {bool} externalFile - True if user toggled external file switch
- * @param {function} handleFileNameChange - onChange handler for file name text field
- * @param {function} handleFileDescriptionChange - onChange handler for file description text field
- * @param {function} handleFileTypeChange - onChange handler for file type select
- * @param {function} handleExternalLinkChange - onChange handler for external file link text field
- * @param {function} handleToggleChange - onChange handler for external file toggle switch
- * @param {function} handleOnFileProcessed - callback for when a file has been processed
- * @param {function} handleOnFileAdded - callback for when a file has been added
- *
- * @returns {JSX.Element}
- */
+interface FileUploadSingleProps {
+  /** integer representing the project id. This is used to generate the S3 presigned URL for file upload */
+  projectId?: string;
+  /** array of file types lookup options */
+  fileTypesLookup: GetFundingLookupsQuery["moped_file_types"];
+  /** Contains an integer representing file type (see moped_file_types DB table) */
+  fileType: GetFundingLookupsQuery["moped_file_types"][number];
+  /** True if user toggled external file switch */
+  externalFile: boolean;
+  /** onChange handler for file name text field */
+  handleFileNameChange: () => void;
+  /** onChange handler for file description text field */
+  handleFileDescriptionChange: () => void;
+  /** onChange handler for file type select */
+  handleFileTypeChange: () => void;
+  /** onChange handler for external file link text field */
+  handleExternalLinkChange: () => void;
+  /** onChange handler for external file toggle switch */
+  handleToggleChange: () => void;
+  /** callback for when a file has been processed */
+  handleOnFileProcessed: () => void;
+  /** callback for when a file has been added */
+  handleOnFileAdded: () => void;
+}
+
+// Form for uploading a single file to S3 and saving the file metadata to the database
 const FileUploadSingle = ({
   projectId,
   fileTypesLookup,
@@ -39,7 +50,7 @@ const FileUploadSingle = ({
   handleToggleChange,
   handleOnFileProcessed,
   handleOnFileAdded,
-}) => {
+}: FileUploadSingleProps) => {
   return (
     <Grid container style={{ marginTop: "5px" }}>
       <Grid
