@@ -8,7 +8,10 @@ import { useFileUploadForm } from "src/components/FileUpload/useFileUploadForm";
 import AttachExistingFileTable from "src/views/projects/projectView/ProjectFunding/AttachExistingFileTable";
 import type { HandleSnackbar } from "src/components/useFeedbackSnackbar";
 import { type GetFundingLookupsQuery } from "src/gql/graphql";
-import { type FundingRowForGrid, type FileConnectionData } from "src/views/projects/projectView/ProjectFunding/helpers";
+import {
+  type FileConnectionData,
+  type FundingRowFromQuery,
+} from "src/views/projects/projectView/ProjectFunding/helpers";
 
 /** Dialog for attaching files to records in data grid table, used in funding and work activities */
 interface ProjectFilesAttachmentDialogProps {
