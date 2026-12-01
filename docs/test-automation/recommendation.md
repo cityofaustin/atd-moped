@@ -15,8 +15,6 @@ _Spike for [atd-data-tech#30650](https://github.com/cityofaustin/atd-data-tech/i
 | **E2E**       | Real flows: save and read back, cross-tab, URL/history, async activity log, grid keyboard, multiple tabs | Playwright (browser)      | GitHub Actions |
 | **Manual**    | Map canvas, external services, Cognito user lifecycle, S3 uploads                                        | QA sheet                  | Release day    |
 
-Tool choices and the alternatives we considered are in [tech-stack.md](./tech-stack.md).
-
 ---
 
 ## How to pick a layer
