@@ -1,3 +1,4 @@
+import React from "react";
 import {
   Grid,
   TextField,
@@ -11,6 +12,7 @@ import {
 } from "@mui/material";
 import FileUpload from "src/components/FileUpload/FileUpload";
 import { type GetFundingLookupsQuery } from "src/gql/graphql";
+import type { FilePondFile, FilePondErrorDescription } from "filepond";
 
 interface FileUploadSingleProps {
   /** integer representing the project id. This is used to generate the S3 presigned URL for file upload */
@@ -22,19 +24,22 @@ interface FileUploadSingleProps {
   /** True if user toggled external file switch */
   externalFile: boolean;
   /** onChange handler for file name text field */
-  handleFileNameChange: () => void;
+  handleFileNameChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   /** onChange handler for file description text field */
-  handleFileDescriptionChange: () => void;
+  handleFileDescriptionChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   /** onChange handler for file type select */
-  handleFileTypeChange: () => void;
+  handleFileTypeChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   /** onChange handler for external file link text field */
-  handleExternalLinkChange: () => void;
+  handleExternalLinkChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   /** onChange handler for external file toggle switch */
-  handleToggleChange: () => void;
+  handleToggleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   /** callback for when a file has been processed */
-  handleOnFileProcessed: () => void;
+  handleOnFileProcessed: (fileKey: string) => void;
   /** callback for when a file has been added */
-  handleOnFileAdded: () => void;
+  handleOnFileAdded: (
+    error: FilePondErrorDescription,
+    file: FilePondFile
+  ) => void;
 }
 
 // Form for uploading a single file to S3 and saving the file metadata to the database
@@ -79,7 +84,7 @@ const FileUploadSingle = ({
           <Select
             labelId="select-dropdown-filetype"
             sx={(theme) => ({ width: theme.spacing(25) })}
-            value={fileType}
+            value={String(fileType)}
             label="Type"
             onChange={handleFileTypeChange}
           >
