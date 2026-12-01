@@ -5,14 +5,16 @@ import MopedDataGrid from "src/components/DataGridPro/MopedDataGrid";
 import ProjectFileLink from "src/views/projects/projectView/ProjectFiles/ProjectFileLink";
 import { useQuery } from "@apollo/client";
 import { PROJECT_FILE_ATTACHMENTS } from "src/queries/project";
-import {type MopedProjectFilesQuery} from "src/gql/graphql";
+import { type MopedProjectFilesQuery } from "src/gql/graphql";
+import { type AttachedFilesType } from "src/views/projects/projectView/ProjectFunding/helpers";
 
-type AttachExistingFileRow = MopedProjectFilesQuery["moped_project_files"][number]
+type AttachExistingFileRow =
+  MopedProjectFilesQuery["moped_project_files"][number];
 
 interface AttachExistingFileTableProps {
   projectId: number;
-  handleRowSelection: (newSelection)=> void;
-  // attachedFiles: any;
+  handleRowSelection: (newSelection) => void;
+  attachedFiles: AttachedFilesType[] | [];
 }
 
 const PAGE_SIZE = 10;
@@ -23,7 +25,7 @@ const PAGE_SIZE = 10;
  */
 const CustomRow = (props) => {
   const { attachedFiles, ...rowProps } = props;
-  // console.log(props)
+  console.log(props);
   const isDisabled = attachedFiles?.some(
     (file) => file?.moped_project_file?.project_file_id === rowProps.rowId
   );
@@ -41,7 +43,7 @@ const CustomRow = (props) => {
   return <GridRow {...rowProps} />;
 };
 
-const useColumns = ():GridColDef<AttachExistingFileRow>[] =>
+const useColumns = (): GridColDef<AttachExistingFileRow>[] =>
   useMemo(() => {
     return [
       {
@@ -58,12 +60,13 @@ const useColumns = ():GridColDef<AttachExistingFileRow>[] =>
         renderCell: ({ row }) => (
           // Box wrapper workaround for ProjectFileLink styles not applying properly within flex cell needed to center align
           <Box sx={{ minWidth: 0, overflow: "hidden", width: "100%" }}>
-          {// @ts-expect-error Migrating ProjectFileLInk to TS captured in issue #TBD}
-            <ProjectFileLink
-              fileKey={row?.file_key}
-              fileUrl={row?.file_url}
-              fileName={row?.file_url} // Pass url as fileName to match edit cell value
-            />
+            {
+              // @ts-expect-error Migrating ProjectFileLInk to TS captured in issue #TBD}
+              <ProjectFileLink
+                fileKey={row?.file_key}
+                fileUrl={row?.file_url}
+                fileName={row?.file_url} // Pass url as fileName to match edit cell value
+              />
             }
           </Box>
         ),
@@ -75,7 +78,7 @@ const AttachExistingFileTable = ({
   projectId,
   handleRowSelection,
   attachedFiles = [],
-}:AttachExistingFileTableProps) => {
+}: AttachExistingFileTableProps) => {
   const { loading, data } = useQuery(PROJECT_FILE_ATTACHMENTS, {
     variables: { projectId },
     fetchPolicy: "no-cache",
@@ -111,7 +114,8 @@ const AttachExistingFileTable = ({
         onRowSelectionModelChange={handleRowSelection}
         isRowSelectable={(row) =>
           !attachedFiles.some(
-            (file) => file?.moped_project_file?.project_file_id === row.id
+            (file: AttachedFilesType) =>
+              file?.moped_project_file?.project_file_id === row.id
           )
         }
         slots={{ row: CustomRow }}

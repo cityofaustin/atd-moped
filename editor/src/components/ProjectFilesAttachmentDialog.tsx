@@ -11,6 +11,7 @@ import { type GetFundingLookupsQuery } from "src/gql/graphql";
 import {
   type FileConnectionData,
   type SavedFundingRow,
+  type AttachedFilesType,
 } from "src/views/projects/projectView/ProjectFunding/helpers";
 import { type WorkActivityRecordType } from "src/views/projects/projectView/ProjectWorkActivity/helpers";
 
@@ -52,16 +53,6 @@ interface AttachmentTabPanelProps {
   index: number;
 }
 
-// type GenericFilesAttachedType = {
-//   id: string;
-//   moped_project_file: {
-//     file_key: null | string; // check
-//     file_name: string;
-//     file_url: string;
-//     project_file_id: string;
-//   };
-// };
-
 function AttachmentTabPanel({
   children,
   value,
@@ -98,12 +89,12 @@ function a11yProps(index: number) {
 const getFilesAttached = (
   parentRecord: SavedFundingRow | WorkActivityRecordType,
   filesType: FilesType
-) => {
+): AttachedFilesType[] | [] => {
   if (
     filesType === "work_activity_files" &&
     "work_activity_files" in parentRecord
   ) {
-    return parentRecord.work_activity_files;
+    return parentRecord.work_activity_files as AttachedFilesType[];
   } else if (
     filesType === "moped_funding_files" &&
     "moped_funding_files" in parentRecord
@@ -115,6 +106,7 @@ const getFilesAttached = (
   ) {
     return parentRecord.ecapris_funding_files;
   }
+  return [];
 };
 
 const ProjectFilesAttachmentDialog = ({
@@ -130,7 +122,6 @@ const ProjectFilesAttachmentDialog = ({
   fileConnectionData,
   fileAttachmentParentRecord,
 }: ProjectFilesAttachmentDialogProps) => {
-  console.log(fileAttachmentParentRecord, filesType);
   const [addFileAttachment, { loading: addFileLoading }] =
     useMutation(addFileMutation);
   const [attachExistingFile, { loading: attachFileLoading }] =
@@ -156,7 +147,7 @@ const ProjectFilesAttachmentDialog = ({
           file_key: fileDataBundle?.key,
           file_size: fileDataBundle?.file?.fileSize ?? 0,
           file_url: fileDataBundle?.url,
-          ...fileConnectionData.addFileConnection,
+          ...fileConnectionData?.addFileConnection,
         },
       },
     })

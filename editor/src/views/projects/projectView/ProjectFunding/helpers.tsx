@@ -351,6 +351,16 @@ type UseColumnsProps = {
   projectECaprisSubprojectId: string | null;
 };
 
+export type AttachedFilesType = {
+  id: number;
+  moped_project_file: {
+    file_key: null | string; // check
+    file_name: string;
+    file_url: string | null;
+    project_file_id: number;
+  };
+};
+
 const getAppropriatedAmount = (
   fduCode: string | null,
   dataLookups: GetFundingLookupsQuery | undefined
