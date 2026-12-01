@@ -213,7 +213,7 @@ export const transformGridToUpdateInput = (
  * @param {string|null|undefined} currentFdu - FDU on the row being edited (kept selectable)
  */
 const getFduAutocompleteProps = (
-  presentFduStrings: Set<string | null | undefined>,
+  presentFduStrings: Set<string>,
   currentFdu: string | null | undefined
 ) => {
   const getFduOptionLabel = (option: GridFDUOption) =>
