@@ -272,6 +272,7 @@ const FileUpload = (props: FileUploadProps) => {
         maxFiles={maxFiles}
         maxFileSize="1024MB"
         allowMultiple={false}
+        credits={false}
         /* FilePond allows a custom process to handle uploads */
         server={{
           process: handleProcessing,
