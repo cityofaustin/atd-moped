@@ -10,8 +10,13 @@ import type { HandleSnackbar } from "src/components/useFeedbackSnackbar";
 import { type GetFundingLookupsQuery } from "src/gql/graphql";
 import {
   type FileConnectionData,
-  type FundingRowFromQuery,
+  type SavedFundingRow,
 } from "src/views/projects/projectView/ProjectFunding/helpers";
+import { type WorkActivityRecordType } from "src/views/projects/projectView/ProjectWorkActivity/helpers";
+
+type FundingFilesType = "moped_funding_files" | "ecapris_funding_files";
+type WorkActivityFilesType = "work_activity_files";
+type FilesType = FundingFilesType | WorkActivityFilesType;
 
 /** Dialog for attaching files to records in data grid table, used in funding and work activities */
 interface ProjectFilesAttachmentDialogProps {
@@ -32,12 +37,11 @@ interface ProjectFilesAttachmentDialogProps {
   /** the graphql mutation used to associate an existing file with the record */
   existingFileMutation: DocumentNode;
   /** file type relationship name */
-  filesType:
-    "moped_funding_files" | "ecapris_funding_files" | "work_activity_files";
+  filesType: FilesType;
   /** additional file specific information needed in mutation */
   fileConnectionData: FileConnectionData | null;
   /**  */
-  fileAttachmentParentRecord: FundingRowForGrid;
+  fileAttachmentParentRecord: SavedFundingRow | WorkActivityRecordType;
 }
 
 interface AttachmentTabPanelProps {
@@ -47,6 +51,16 @@ interface AttachmentTabPanelProps {
   /** tab index  */
   index: number;
 }
+
+// type GenericFilesAttachedType = {
+//   id: string;
+//   moped_project_file: {
+//     file_key: null | string; // check
+//     file_name: string;
+//     file_url: string;
+//     project_file_id: string;
+//   };
+// };
 
 function AttachmentTabPanel({
   children,
@@ -81,6 +95,28 @@ function a11yProps(index: number) {
   };
 }
 
+const getFilesAttached = (
+  parentRecord: SavedFundingRow | WorkActivityRecordType,
+  filesType: FilesType
+) => {
+  if (
+    filesType === "work_activity_files" &&
+    "work_activity_files" in parentRecord
+  ) {
+    return parentRecord.work_activity_files;
+  } else if (
+    filesType === "moped_funding_files" &&
+    "moped_funding_files" in parentRecord
+  ) {
+    return parentRecord.moped_funding_files;
+  } else if (
+    filesType === "ecapris_funding_files" &&
+    "ecapris_funding_files" in parentRecord
+  ) {
+    return parentRecord.ecapris_funding_files;
+  }
+};
+
 const ProjectFilesAttachmentDialog = ({
   projectId,
   handleSnackbar,
@@ -94,6 +130,7 @@ const ProjectFilesAttachmentDialog = ({
   fileConnectionData,
   fileAttachmentParentRecord,
 }: ProjectFilesAttachmentDialogProps) => {
+  console.log(fileAttachmentParentRecord, filesType);
   const [addFileAttachment, { loading: addFileLoading }] =
     useMutation(addFileMutation);
   const [attachExistingFile, { loading: attachFileLoading }] =
@@ -102,7 +139,10 @@ const ProjectFilesAttachmentDialog = ({
   const isLoading = addFileLoading || attachFileLoading;
 
   /* Array of files on parent record  */
-  const filesAttachedToId = fileAttachmentParentRecord[filesType];
+  const filesAttachedToId = getFilesAttached(
+    fileAttachmentParentRecord,
+    filesType
+  );
 
   /* File upload form state and handlers */
   const handleClickSaveFile = (fileDataBundle) => {
@@ -227,7 +267,7 @@ const ProjectFilesAttachmentDialog = ({
         <AttachmentTabPanel value={tabValue} index={1}>
           <AttachExistingFileTable
             projectId={projectId}
-            handleRowSelection={handleRowSelection}
+            handleRowSelection={handleRowSelection} // this is a data grid thing
             attachedFiles={filesAttachedToId}
           />
         </AttachmentTabPanel>

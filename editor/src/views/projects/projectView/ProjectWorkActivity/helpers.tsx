@@ -11,12 +11,12 @@ export type WorkActivityFileConnectionData = {
   entityId: string;
 };
 
-type WorkActivityRecord = ProjectWorkActivityQuery["moped_proj_work_activity"] & {
+export type WorkActivityRecordType = ProjectWorkActivityQuery["moped_proj_work_activity"] & {
   id: string;
 };
 
 export const createWorkActivityFileConnectionData = (
-  workActivityRecord: WorkActivityRecord
+  workActivityRecord: WorkActivityRecordType
 ): WorkActivityFileConnectionData => {
   const entityId = workActivityRecord?.id;
   const addFileConnection = {

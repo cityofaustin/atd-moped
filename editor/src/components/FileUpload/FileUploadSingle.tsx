@@ -14,11 +14,11 @@ import { type GetFundingLookupsQuery } from "src/gql/graphql";
 
 interface FileUploadSingleProps {
   /** integer representing the project id. This is used to generate the S3 presigned URL for file upload */
-  projectId?: string;
+  projectId?: number;
   /** array of file types lookup options */
   fileTypesLookup: GetFundingLookupsQuery["moped_file_types"];
   /** Contains an integer representing file type (see moped_file_types DB table) */
-  fileType: GetFundingLookupsQuery["moped_file_types"][number];
+  fileType: GetFundingLookupsQuery["moped_file_types"][number]["id"] | "";
   /** True if user toggled external file switch */
   externalFile: boolean;
   /** onChange handler for file name text field */
@@ -143,7 +143,7 @@ const FileUploadSingle = ({
           <FileUpload
             limit={1}
             sizeLimit={"1024MB"}
-            projectId={projectId}
+            projectId={String(projectId)}
             onFileProcessed={handleOnFileProcessed}
             onFileAdded={handleOnFileAdded}
           />
