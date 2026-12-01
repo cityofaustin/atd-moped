@@ -92,6 +92,7 @@ Then clean up the draft:
 - **Stub outside services.** Tests shouldn't depend on anything outside the local stack. `e2e/support/stubs.ts` has `stubSignals()` for the Socrata signal data and `stubMapbox()` for any test that opens a map. The build uses a fake Mapbox token, so the Map tab can't load real tiles.
 - **Check something specific.** A loose check can pass on the wrong page. An early version of the signal test kept passing while the Map tab was crashing, because the text it looked for also appeared elsewhere.
 - **Note the QA sheet rows** in a comment above the test.
+- **Run `npm run typecheck`.** Playwright runs tests without checking their types. The typecheck covers `e2e/` and `playwright.config.ts` through `tsconfig.e2e.json`, and Netlify runs it on every build.
 
 ## Test users and CI
 

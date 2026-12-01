@@ -1,0 +1,10 @@
+{
+  /* Typechecks the Playwright tests and config, which run in Node, not the browser app */
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.e2e.tsbuildinfo",
+    /* Only Node's globals. Playwright's test and expect are imported, not global. */
+    "types": ["node"]
+  },
+  "include": ["e2e", "playwright.config.ts"]
+}
