@@ -86,10 +86,12 @@ export type DraftFundingRow = {
 export type FundingRowForGrid = SavedFundingRow | DraftFundingRow;
 
 type ECaprisFileConnectionData = {
-  files_ecapris_fundings: {
-    data: {
-      project_id: number;
-      entity_id: number | null;
+  addFileConnection: {
+    files_ecapris_fundings: {
+      data: {
+        project_id: number;
+        entity_id: number | null;
+      };
     };
   };
   entityId: number | null;
@@ -97,9 +99,11 @@ type ECaprisFileConnectionData = {
 };
 
 type FundingFileConnectionData = {
-  files_project_fundings: {
-    data: {
-      entity_id: number | null;
+  addFileConnection: {
+    files_project_fundings: {
+      data: {
+        entity_id: number | null;
+      };
     };
   };
   entityId: number | null;
@@ -312,10 +316,12 @@ export const createFundingFileConnectionData = (
   const isSyncedFromECapris = fundingRecord?.is_synced_from_ecapris ?? false;
   if (isSyncedFromECapris) {
     return {
-      files_ecapris_fundings: {
-        data: {
-          project_id: projectId,
-          entity_id: entityId,
+      addFileConnection: {
+        files_ecapris_fundings: {
+          data: {
+            project_id: projectId,
+            entity_id: entityId,
+          },
         },
       },
       entityId,
@@ -323,9 +329,11 @@ export const createFundingFileConnectionData = (
     };
   }
   return {
-    files_project_fundings: {
-      data: {
-        entity_id: entityId,
+    addFileConnection: {
+      files_project_fundings: {
+        data: {
+          entity_id: entityId,
+        },
       },
     },
     entityId,

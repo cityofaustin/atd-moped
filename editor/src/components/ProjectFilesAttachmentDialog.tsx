@@ -1,10 +1,17 @@
 import React, { useState } from "react";
 import { useMutation, type DocumentNode } from "@apollo/client";
 import { Box, Tabs, Tab, type TabsProps } from "@mui/material";
+import {
+  type GridRowId,
+  type GridRowSelectionModel,
+} from "@mui/x-data-grid-pro";
 
 import FileUploadSingle from "src/components/FileUpload/FileUploadSingle";
 import FormDialog from "src/components/FormDialog";
-import { useFileUploadForm } from "src/components/FileUpload/useFileUploadForm";
+import {
+  useFileUploadForm,
+  type FileDataBundleType,
+} from "src/components/FileUpload/useFileUploadForm";
 import AttachExistingFileTable from "src/views/projects/projectView/ProjectFunding/AttachExistingFileTable";
 import type { HandleSnackbar } from "src/components/useFeedbackSnackbar";
 import { type GetFundingLookupsQuery } from "src/gql/graphql";
@@ -89,7 +96,7 @@ function a11yProps(index: number) {
 const getFilesAttached = (
   parentRecord: SavedFundingRow | WorkActivityRecordType,
   filesType: FilesType
-): AttachedFilesType[] | [] => {
+): AttachedFilesType[] => {
   if (
     filesType === "work_activity_files" &&
     "work_activity_files" in parentRecord
@@ -136,7 +143,7 @@ const ProjectFilesAttachmentDialog = ({
   );
 
   /* File upload form state and handlers */
-  const handleClickSaveFile = (fileDataBundle) => {
+  const handleClickSaveFile = (fileDataBundle: FileDataBundleType) => {
     addFileAttachment({
       variables: {
         object: {
@@ -185,8 +192,10 @@ const ProjectFilesAttachmentDialog = ({
   };
 
   /* Existing file attachment tab state and handlers */
-  const [existingFileIdToAttach, setExistingFileIdToAttach] = useState("");
-  const handleRowSelection = (newSelection) => {
+  const [existingFileIdToAttach, setExistingFileIdToAttach] = useState<
+    GridRowId | string
+  >("");
+  const handleRowSelection = (newSelection: GridRowSelectionModel) => {
     setExistingFileIdToAttach([...newSelection.ids][0]);
   };
 

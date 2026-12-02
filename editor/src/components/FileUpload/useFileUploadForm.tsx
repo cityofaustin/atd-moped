@@ -4,6 +4,15 @@ import type { FilePondFile, FilePondErrorDescription } from "filepond";
 
 type MopedProjectFileTypes = MopedProjectFilesQuery["moped_file_types"][number];
 
+export type FileDataBundleType = {
+  name: string | null;
+  type: MopedProjectFileTypes["id"] | "";
+  description: string | null;
+  key: string | null;
+  file: FilePondFile | null;
+  url: string | null;
+};
+
 // Checks if the field is a string and returns its length or 0 if field is null
 const fieldLength = (value: string | null) => {
   if (value !== null) {
@@ -43,7 +52,7 @@ export const useFileUploadForm = () => {
       fieldLength(fileKey) > 0 &&
       fileObject != null;
 
-  const buildFileBundle = () => ({
+  const buildFileBundle = (): FileDataBundleType => ({
     name: fileName || null,
     type: fileType,
     description: fileDescription || null,

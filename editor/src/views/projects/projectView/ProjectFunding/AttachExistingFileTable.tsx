@@ -1,6 +1,10 @@
 import { useMemo } from "react";
 import { Box, Tooltip } from "@mui/material";
-import { GridRow, type GridColDef } from "@mui/x-data-grid-pro";
+import {
+  GridRow,
+  type GridColDef,
+  type GridRowSelectionModel,
+} from "@mui/x-data-grid-pro";
 import MopedDataGrid from "src/components/DataGridPro/MopedDataGrid";
 import ProjectFileLink from "src/views/projects/projectView/ProjectFiles/ProjectFileLink";
 import { useQuery } from "@apollo/client";
@@ -9,12 +13,14 @@ import { type MopedProjectFilesQuery } from "src/gql/graphql";
 import { type AttachedFilesType } from "src/views/projects/projectView/ProjectFunding/helpers";
 
 type AttachExistingFileRow =
-  MopedProjectFilesQuery["moped_project_files"][number];
+  MopedProjectFilesQuery["moped_project_files"][number] & {
+    attachedFiles?: AttachedFilesType[];
+  }; // union attached files? how does this get attached files
 
 interface AttachExistingFileTableProps {
   projectId: number;
-  handleRowSelection: (newSelection) => void;
-  attachedFiles: AttachedFilesType[] | [];
+  handleRowSelection: (newSelection: GridRowSelectionModel) => void;
+  attachedFiles: AttachedFilesType[];
 }
 
 const PAGE_SIZE = 10;
@@ -27,7 +33,8 @@ const CustomRow = (props) => {
   const { attachedFiles, ...rowProps } = props;
   console.log(props);
   const isDisabled = attachedFiles?.some(
-    (file) => file?.moped_project_file?.project_file_id === rowProps.rowId
+    (file: AttachedFilesType) =>
+      file?.moped_project_file?.project_file_id === rowProps.rowId
   );
 
   if (isDisabled) {
