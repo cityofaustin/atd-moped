@@ -17,8 +17,8 @@ const defaultOnChangeHandler = (
 /**
  * Coerces falsey values to an empty string
  */
-const defaultValueHandler = (value: string): string =>
-  value ? String(value) : "";
+const defaultValueHandler = (value: unknown): string =>
+  value == null ? "" : String(value);
 
 export type ControlledTextInputProps<T extends FieldValues> = {
   /** Unique field name used in the react-hook-form data object. */
@@ -38,7 +38,8 @@ export type ControlledTextInputProps<T extends FieldValues> = {
   ) => void;
   /**
    * Optional transform from the value stored in react-hook-form state to the
-   * value rendered in the input.
+   * value rendered in the input. The value returned by this
+   * function is passed to the `isOptionEqualToValue` test.
    */
   valueHandler?: (value: unknown) => string;
 } & Omit<TextFieldProps, "name" | "value" | "onChange" | "control">;
@@ -72,12 +73,7 @@ export default function ControlledTextInput<T extends FieldValues>({
             field.onBlur();
             onBlur?.(e);
           }}
-          slotProps={{
-            ...slotProps,
-            input: {
-              ...(typeof slotProps?.input === "object" ? slotProps.input : {}),
-            },
-          }}
+          slotProps={slotProps}
         />
       )}
     />
