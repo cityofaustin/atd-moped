@@ -56,24 +56,28 @@ export default function ControlledTextInput<T extends FieldValues>({
   valueHandler = defaultValueHandler,
   slotProps,
   onBlur,
-  ...textFieldProps
+  ...inputProps
 }: ControlledTextInputProps<T>) {
+  // @ts-expect-error - InputProps was removed from TextFieldProps in MUI v6 but is still passed by legacy callers
+  const { InputProps, ...textFieldProps } = inputProps || {};
+
   return (
     <Controller
       name={name}
       control={control}
       render={({ field }) => (
         <TextField
+          {...field}
           {...textFieldProps}
-          name={field.name}
-          ref={field.ref}
           value={valueHandler(field.value)}
           onChange={(e) => onChangeHandler(e.target.value, field)}
           onBlur={(e) => {
             field.onBlur();
             onBlur?.(e);
           }}
-          slotProps={slotProps}
+          slotProps={{
+            input: { ...InputProps },
+          }}
         />
       )}
     />
