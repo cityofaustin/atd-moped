@@ -40,7 +40,7 @@ Ask these questions in order, and stop at the first "yes."
 
 **Environment.** DB and E2E tests run against the **local Docker stack** (`database/hasura-cluster start`: Postgres + Hasura + seed + migrations), not staging. It's reproducible for each PR and safe to change. 
 
-**Login.** Hasura validates Cognito JWTs, so tests need real tokens. The login page supports email/password alongside SSO. We'll use two dedicated non-SSO users (editor + admin) in the staging pool, created from the staging Staff page, with matching `moped_users` rows seeded in the CI database because tokens carry the staging `user_id`. A Playwright `setup` step logs each in once and saves the session for every test.
+**Login.** Hasura validates Cognito JWTs, so tests need real tokens. The login page supports email/password alongside SSO. We'll use two dedicated non-SSO users (editor + admin) in the staging pool, created from the staging Staff page, with matching `moped_users` rows seeded in the CI database because tokens carry the staging `user_id`. A Playwright `setup` step will log in as each of our user roles and saves the session for every following test.
 
 **Test data.**
 
