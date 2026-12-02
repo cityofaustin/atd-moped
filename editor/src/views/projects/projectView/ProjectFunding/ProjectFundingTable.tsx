@@ -651,6 +651,7 @@ const ProjectFundingTable = ({
       )}
       {isFileAttachmentDialogOpen &&
         fileAttachmentParentRecord &&
+        !fileAttachmentParentRecord.isNew &&
         dataLookups && (
           <ProjectFilesAttachmentDialog
             projectId={projectId}
@@ -668,19 +669,16 @@ const ProjectFundingTable = ({
               projectId
             )}
             addFileMutation={
-              !fileAttachmentParentRecord.isNew &&
               fileAttachmentParentRecord?.is_synced_from_ecapris
                 ? CREATE_FILE_ECAPRIS_FUNDING_ATTACHMENT
                 : CREATE_FILE_MOPED_FUNDING_ATTACHMENT
             }
             existingFileMutation={
-              !fileAttachmentParentRecord.isNew &&
               fileAttachmentParentRecord?.is_synced_from_ecapris
                 ? ATTACH_EXISTING_FILE_TO_ECAPRIS_FUNDING
                 : ATTACH_EXISTING_FILE_TO_MOPED_FUNDING
             }
             filesType={
-              !fileAttachmentParentRecord.isNew &&
               fileAttachmentParentRecord?.is_synced_from_ecapris
                 ? "ecapris_funding_files"
                 : "moped_funding_files"
