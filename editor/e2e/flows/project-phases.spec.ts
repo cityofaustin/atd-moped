@@ -30,7 +30,7 @@ test("change the current phase, delete the old one, and see it in the activity l
 
   await test.step("delete the old Potential phase", async () => {
     await page
-      .getByRole("row", { name: /Potential/ })
+      .getByRole("row", { name: "Potential" })
       .getByRole("button", { name: "delete" })
       .click();
     await page
@@ -38,7 +38,7 @@ test("change the current phase, delete the old one, and see it in the activity l
       .getByRole("button", { name: "Delete" })
       .click();
     await expect(page.getByText("Project phase deleted")).toBeVisible();
-    await expect(page.getByRole("row", { name: /Potential/ })).toBeHidden();
+    await expect(page.getByRole("row", { name: "Potential" })).toBeHidden();
   });
 
   await test.step("the delete reaches the activity log", async () => {
