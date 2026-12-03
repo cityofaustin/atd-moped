@@ -5,7 +5,12 @@ export const FDU_ALREADY_PRESENT_MESSAGE = "FDU already present on project";
  */
 export const getPresentFduStrings = (
   fdusArray: ({ fdu?: string | null } | null | undefined)[] | null | undefined
-) => new Set((fdusArray ?? []).map((fdu) => fdu?.fdu).filter(Boolean));
+): Set<string> =>
+  new Set(
+    (fdusArray ?? [])
+      .map((fdu) => fdu?.fdu)
+      .filter((fdu): fdu is string => Boolean(fdu))
+  );
 
 /** Whether an FDU autocomplete option should be disabled because it is already on the project
  * @param option - FDU autocomplete option
@@ -14,9 +19,9 @@ export const getPresentFduStrings = (
  */
 export const isFduOptionDisabled = (
   option: { fdu?: string | null } | null | undefined,
-  presentFduStrings: Set<string | null | undefined>,
+  presentFduStrings: Set<string>,
   currentFdu: string | null | undefined
-) =>
-  Boolean(option?.fdu) &&
-  presentFduStrings.has(option?.fdu) &&
-  option?.fdu !== currentFdu;
+) => {
+  const fdu = option?.fdu;
+  return !!fdu && presentFduStrings.has(fdu) && fdu !== currentFdu;
+};
