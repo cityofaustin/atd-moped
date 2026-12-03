@@ -1,12 +1,15 @@
 import config from "src/config";
-import { getCognitoIdJwt } from "src/auth/claims";
-
+import { getCognitoIdJwt, type MopedAuthSession } from "src/auth/claims";
 /**
  * Downloads a file from S3 using the API.
  * @param {string} file_key - The full to the file in the bucket
  * @param {function} getCognitoSession - Function to retrieve valid session and token to use against the API
  */
-const downloadFileAttachment = async (file_key, getCognitoSession) => {
+
+const downloadFileAttachment = async (
+  file_key: string,
+  getCognitoSession: () => MopedAuthSession
+) => {
   if (file_key) {
     // Remove forward slash if present
     if (file_key[0] === "/") file_key = file_key.substring(1);
