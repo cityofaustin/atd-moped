@@ -136,9 +136,9 @@ insert_permissions:
     permission:
       check: {}
       set:
+        added_by: x-hasura-user-db-id
         updated_by_user_id: x-hasura-user-db-id
       columns:
-        - added_by
         - date_added
         - ecapris_subproject_id
         - interim_project_id
@@ -157,9 +157,9 @@ insert_permissions:
     permission:
       check: {}
       set:
+        added_by: x-hasura-user-db-id
         updated_by_user_id: x-hasura-user-db-id
       columns:
-        - added_by
         - date_added
         - ecapris_subproject_id
         - interim_project_id
