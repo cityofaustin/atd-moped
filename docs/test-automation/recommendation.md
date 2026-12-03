@@ -4,7 +4,6 @@ _Spike for [atd-data-tech#30650](https://github.com/cityofaustin/atd-data-tech/i
 
 **Goal:** a safety net for UI changes, so releases don't depend on one person clicking through 179 QA rows. The norm we're working toward: **every bug fix ships with a regression test.**
 
-
 ## The five layers
 
 | Layer         | What it catches                                                                                          | Tool                      | Runs in        |
@@ -30,27 +29,36 @@ Ask these questions in order, and stop at the first "yes."
 ---
 
 ## Tools
-  - **Vitest** for unit tests. We already have it.
-  - **Vitest browser mode + MSW** for component tests. Storybook can sit on top later.
-  - **Playwright** for DB and E2E tests, run against the local Docker stack in GitHub Actions.
+
+- **Vitest** for unit tests. We already have it.
+- **Vitest browser mode + MSW** for component tests. Storybook can sit on top later.
+- **Playwright** for DB and E2E tests, run against the local Docker stack in GitHub Actions.
 
 ---
 
 ## How the tests run
 
-**Environment.** DB and E2E tests run against the **local Docker stack** (`database/hasura-cluster start`: Postgres + Hasura + seed + migrations), not staging. It's reproducible for each PR and safe to change. 
+### Environment
 
-**Login.** Hasura validates Cognito JWTs, so tests need real tokens. The login page supports email/password alongside SSO. We'll use two dedicated non-SSO users (editor + admin) in the staging pool, created from the staging Staff page, with matching `moped_users` rows seeded in the CI database because tokens carry the staging `user_id`. A Playwright `setup` step will log in as each of our user roles and saves the session for every following test.
+DB and E2E tests run against the **local Docker stack** (`database/hasura-cluster start`: Postgres + Hasura + seed + migrations), not staging. It's reproducible for each PR and safe to change.
 
-**Test data.**
+### Login
 
-- Each test creates its own project through GraphQL, with a unique name. The UI is used only for the behavior under test. 
+Hasura validates Cognito JWTs, so tests need real tokens. The login page supports email/password alongside SSO. We'll use two dedicated non-SSO users (editor + admin) in the staging pool, created from the staging Staff page, with matching `moped_users` rows that Playwright's global setup adds to the local database, because tokens carry the staging `user_id`. Global setup then logs each user in once and saves the session for every test.
 
-**The activity log is asynchronous.** Hasura event triggers write it after the action, so tests poll for entries (`expect.poll`) rather than checking right away.
+### Test data
 
-**Selectors.** Use `getByRole` / `getByLabel` first, which also nudges accessibility. Add a `data-testid` only where MUI makes roles ambiguous, such as grid cells and map containers.
+- Each test creates its own project through GraphQL, with a unique name. The UI is used only for the behavior being tested.
 
-**CI.**
+### Activity log
+
+The activity log is asynchronous. Hasura event triggers write it after the action, so tests poll for entries (`expect.poll`) rather than checking right away.
+
+### Selectors
+
+Use `getByRole` / `getByLabel` first, which also nudges accessibility. Add a `data-testid` only where MUI makes roles ambiguous, such as grid cells and map containers.
+
+### CI
 
 | Where                           | What                                                                                               | When                                      |
 | ------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -58,19 +66,22 @@ Ask these questions in order, and stop at the first "yes."
 | GitHub Actions `editor-e2e.yml` | Docker stack → migrate/metadata/seed → `vite build && vite preview` → `playwright test` (DB + E2E) | PRs touching `editor/**` or `database/**` |
 | Artifacts                       | Playwright HTML report + traces                                                                    | Every run                                 |
 
-Netlify has no Docker, which is why DB and E2E tests run in GitHub Actions.
+Netlify and GitHub Actions have different jobs:
+
+- **Netlify** builds and deploys the app, so it runs the checks that only need the code: lint, typecheck, and unit and component tests.
+- **GitHub Actions** runs the checks that need a running Postgres and Hasura stack, which Netlify can't provide: the DB and E2E tests.
 
 ---
 
 ## Team norms
 
-**Do**
+### Do
 
 - Ship every bug fix with a test at the cheapest layer that would have caught it.
 - Export a pure helper rather than testing logic through the UI.
 - Keep tests next to the code, in `src/**/test/*.test.ts`, which is the existing convention. E2E tests go in `editor/e2e/`.
 
-**Don't**
+### Don't
 
 - Block small UI fixes on writing a full E2E test. It's ok to come back to test coverage later.
 - Chase a coverage % as the goal.
