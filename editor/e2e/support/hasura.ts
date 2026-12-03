@@ -25,6 +25,32 @@ export const adminGql = async <T = Record<string, never>>(
   return data as T;
 };
 
+type GqlError = { message: string; extensions?: { code?: string } };
+
+/**
+ * Run a GraphQL request as an app role, so Hasura applies that role's
+ * permissions and column presets. The admin secret lets us set the session
+ * variables directly instead of logging in. Returns errors instead of throwing,
+ * so tests can check that a request is rejected.
+ */
+export const roleGql = async <T = Record<string, never>>(
+  { role, userId }: { role: string; userId: number },
+  query: string,
+  variables: Record<string, unknown> = {}
+): Promise<{ data?: T; errors?: GqlError[] }> => {
+  const response = await fetch(`${hasuraUrl}/v1/graphql`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-hasura-admin-secret": adminSecret,
+      "x-hasura-role": role,
+      "x-hasura-user-db-id": String(userId),
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  return response.json();
+};
+
 /** A name no other test run has used, so tests don't depend on each other */
 export const uniqueName = (prefix: string) =>
   `${prefix} ${Date.now()}-${Math.floor(Math.random() * 10_000)}`;
