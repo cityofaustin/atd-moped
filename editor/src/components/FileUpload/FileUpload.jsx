@@ -23,9 +23,6 @@ registerPlugin(
 );
 
 const FileUpload = (props) => {
-  /**
-   * Constants
-   */
   const maxFiles = props?.limit ?? 1;
 
   /**
@@ -167,7 +164,7 @@ const FileUpload = (props) => {
     progress,
     abort
   ) => {
-    // fieldName is the name of the input field (filepond)
+    // fieldName is the name of the input field: "filepond"
     // file is the actual file object to send
     const formData = new FormData();
 
@@ -258,6 +255,7 @@ const FileUpload = (props) => {
         maxFiles={maxFiles}
         maxFileSize="1024MB"
         allowMultiple={false}
+        credits={false}
         /* FilePond allows a custom process to handle uploads */
         server={{
           process: handleProcessing,
