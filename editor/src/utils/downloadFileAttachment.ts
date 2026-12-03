@@ -8,7 +8,7 @@ import { getCognitoIdJwt, type MopedAuthSession } from "src/auth/claims";
 
 const downloadFileAttachment = async (
   file_key: string,
-  getCognitoSession: () => MopedAuthSession
+  getCognitoSession: () => Promise<MopedAuthSession | null>
 ) => {
   if (file_key) {
     // Remove forward slash if present
