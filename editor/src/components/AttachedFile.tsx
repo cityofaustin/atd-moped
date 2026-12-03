@@ -87,8 +87,7 @@ const AttachedFile = ({
         justifyContent: "space-between",
       }}
     >
-      {
-        // @ts-expect-error Migrating ProjectFileLInk to TS captured in issue #TBD}
+      {file.file_key && file.file_url && (
         <ProjectFileLink
           fileKey={file.file_key}
           fileUrl={file.file_url}
@@ -96,7 +95,7 @@ const AttachedFile = ({
           condensed
           showNetworkPathStyles={false}
         />
-      }
+      )}
       <IconButton onClick={handleMenuOpen}>
         <MoreHorizIcon />
       </IconButton>

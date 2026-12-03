@@ -31,7 +31,6 @@ const PAGE_SIZE = 10;
  */
 const CustomRow = (props) => {
   const { attachedFiles, ...rowProps } = props;
-  console.log(props);
   const isDisabled = attachedFiles?.some(
     (file: AttachedFilesType) =>
       file?.moped_project_file?.project_file_id === rowProps.rowId
@@ -67,14 +66,13 @@ const useColumns = (): GridColDef<AttachExistingFileRow>[] =>
         renderCell: ({ row }) => (
           // Box wrapper workaround for ProjectFileLink styles not applying properly within flex cell needed to center align
           <Box sx={{ minWidth: 0, overflow: "hidden", width: "100%" }}>
-            {
-              // @ts-expect-error Migrating ProjectFileLInk to TS captured in issue #TBD}
+            {row.file_key && row.file_url && (
               <ProjectFileLink
-                fileKey={row?.file_key}
-                fileUrl={row?.file_url}
-                fileName={row?.file_url} // Pass url as fileName to match edit cell value
+                fileKey={row.file_key}
+                fileUrl={row.file_url}
+                fileName={row.file_url} // Pass url as fileName to match edit cell value
               />
-            }
+            )}
           </Box>
         ),
       },
