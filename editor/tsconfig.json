@@ -15,6 +15,9 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Vitest globals (describe, it, expect) for tests that don't import them */
+    "types": ["vitest/globals"],
+
     /* Import path aliases */
     "paths": {
       "src/*": ["./src/*"]
