@@ -1,7 +1,6 @@
 import { useState } from "react";
 import config from "../../config";
 
-// File Pond Library
 import { FilePond, registerPlugin } from "react-filepond";
 import type {
   FilePondErrorDescription,
@@ -11,8 +10,6 @@ import type {
 import FilePondPluginImageExifOrientation from "filepond-plugin-image-exif-orientation";
 import FilePondPluginImagePreview from "filepond-plugin-image-preview";
 import FilePondPluginFileValidateSize from "filepond-plugin-file-validate-size";
-
-// Import FilePond styles
 import "filepond/dist/filepond.min.css";
 import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css";
 import { Alert, Grid } from "@mui/material";
@@ -46,7 +43,6 @@ interface FileSignature {
 }
 
 const FileUpload = (props: FileUploadProps) => {
-  console.log(props);
   const maxFiles = props?.limit ?? 1;
 
   /**

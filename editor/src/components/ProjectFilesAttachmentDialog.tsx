@@ -256,13 +256,11 @@ const ProjectFilesAttachmentDialog = ({
           </Tabs>
         </Box>
         <AttachmentTabPanel value={tabValue} index={0}>
-          {
-            <FileUploadSingle
-              projectId={projectId}
-              fileTypesLookup={dataLookups?.moped_file_types ?? []}
-              {...formProps}
-            />
-          }
+          <FileUploadSingle
+            projectId={projectId}
+            fileTypesLookup={dataLookups?.moped_file_types ?? []}
+            {...formProps}
+          />
         </AttachmentTabPanel>
         <AttachmentTabPanel value={tabValue} index={1}>
           <AttachExistingFileTable
