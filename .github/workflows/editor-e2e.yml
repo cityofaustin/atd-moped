@@ -22,22 +22,29 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: editor/.nvmrc
           cache: npm
           cache-dependency-path: editor/package-lock.json
 
-      # Match the graphql-engine version in database/docker-compose.yml. The
+      # Install the CLI release that matches the graphql-engine image in
+      # database/docker-compose.yml, so upgrading Hasura there is enough. The
       # install script comes from that release tag, not the "stable" branch, so
       # it can't change under us in a job that later reads the login secrets.
       - name: Install the Hasura CLI
-        env:
-          VERSION: v2.51.4
-        run: curl -fsSL "https://github.com/hasura/graphql-engine/raw/${VERSION}/cli/get.sh" | bash
+        run: |
+          VERSION=$(grep -oE 'hasura/graphql-engine:v[0-9]+\.[0-9]+\.[0-9]+' database/docker-compose.yml | cut -d: -f2)
+          if [ -z "$VERSION" ]; then
+            echo "::error::Couldn't read the graphql-engine version from database/docker-compose.yml"
+            exit 1
+          fi
+          echo "Installing Hasura CLI $VERSION"
+          export VERSION
+          curl -fsSL "https://github.com/hasura/graphql-engine/raw/${VERSION}/cli/get.sh" | bash
 
       - name: Start Postgres and Hasura, then apply migrations, metadata and seeds
         working-directory: database
@@ -71,7 +78,7 @@ jobs:
       # this public repo's artifacts (see editor/e2e/README.md).
       - name: Upload the Playwright report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: editor/playwright-report/
