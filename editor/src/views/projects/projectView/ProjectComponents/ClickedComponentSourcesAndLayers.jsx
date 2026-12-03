@@ -44,7 +44,7 @@ const ClickedComponentSourcesAndLayers = ({
           }}
         />
         <Layer
-          beforeId="components-placeholder"
+          beforeId="clicked-component-lines-casing"
           {...{
             ...MAP_STYLES["clicked-component-features-lines"].layerProps,
             layout: {
@@ -58,7 +58,7 @@ const ClickedComponentSourcesAndLayers = ({
           }}
         />
         <Layer
-          beforeId="components-placeholder"
+          beforeId="clicked-component-lines-casing"
           {...{
             ...MAP_STYLES["clicked-related-features-lines"].layerProps,
             layout: {

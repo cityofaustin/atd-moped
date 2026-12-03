@@ -27,7 +27,7 @@ const DraftComponentSourcesAndLayers = ({
           layout={{ visibility: linkMode === "lines" ? "visible" : "none" }}
         />
         <Layer
-          beforeId="components-placeholder"
+          beforeId="draft-component-lines-casing"
           {...{
             ...MAP_STYLES["draft-component-lines"].layerProps,
             layout: {

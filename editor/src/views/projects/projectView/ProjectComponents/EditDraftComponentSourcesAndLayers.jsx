@@ -32,7 +32,7 @@ const EditDraftComponentSourcesAndLayers = ({
           }}
         />
         <Layer
-          beforeId="components-placeholder"
+          beforeId="edit-draft-component-lines-casing"
           {...{
             ...MAP_STYLES["edit-draft-component-lines"].layerProps,
             layout: {

@@ -87,7 +87,7 @@ const ProjectSourcesAndLayers = ({
           id="project-lines-casing"
         />
         <Layer
-          beforeId="components-placeholder"
+          beforeId="project-lines-casing"
           {...{
             ...MAP_STYLES["project-lines"].layerProps,
             layout: {
@@ -97,7 +97,7 @@ const ProjectSourcesAndLayers = ({
           }}
         />
         <Layer
-          beforeId="components-placeholder"
+          beforeId="project-lines-casing"
           {...{
             ...MAP_STYLES["project-lines-muted"].layerProps,
             layout: {
