@@ -11,9 +11,9 @@ import { getCognitoSession } from "src/auth/session";
 
 interface ProjectFileLinkProps {
   /** S3 upload: clickable link that triggers a download */
-  fileKey: string;
+  fileKey: string | null;
   /** Valid URL: external link or Network path: monospace text block */
-  fileUrl: string;
+  fileUrl: string | null;
   /** Name of the file */
   fileName: string;
   /** Whether to display a condensed version of the file link */
@@ -31,7 +31,7 @@ const ProjectFileLink = ({
   fileName,
   condensed = false,
   showNetworkPathStyles = true,
-}:ProjectFileLinkProps) => {
+}: ProjectFileLinkProps) => {
   /* Download file */
   if (fileKey) {
     const displayName = cleanUpFileKey(fileKey);
@@ -55,7 +55,7 @@ const ProjectFileLink = ({
   }
 
   /* Show url to file */
-  if (isValidUrl(fileUrl)) {
+  if (fileUrl && isValidUrl(fileUrl)) {
     return (
       <ExternalLink
         linkProps={{
@@ -106,12 +106,12 @@ const ProjectFileLink = ({
               }
             : { display: "block", wordWrap: "break-word" }),
         }}
-        title={fileUrl}
+        title={fileUrl ?? ""}
       >
         {fileName}
       </Typography>
       <CopyTextButton
-        textToCopy={fileUrl}
+        textToCopy={fileUrl ?? ""}
         copyButtonText="Copy network location"
         iconButtonProps={{ size: "small" }}
         iconProps={{ fontSize: "small" }}

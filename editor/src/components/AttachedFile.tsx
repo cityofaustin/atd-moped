@@ -87,15 +87,13 @@ const AttachedFile = ({
         justifyContent: "space-between",
       }}
     >
-      {file.file_key && file.file_url && (
-        <ProjectFileLink
-          fileKey={file.file_key}
-          fileUrl={file.file_url}
-          fileName={file.file_name}
-          condensed
-          showNetworkPathStyles={false}
-        />
-      )}
+      <ProjectFileLink
+        fileKey={file.file_key}
+        fileUrl={file.file_url}
+        fileName={file.file_name}
+        condensed
+        showNetworkPathStyles={false}
+      />
       <IconButton onClick={handleMenuOpen}>
         <MoreHorizIcon />
       </IconButton>
@@ -108,7 +106,7 @@ const AttachedFile = ({
         slots={{ transition: Fade }}
         slotProps={{
           transition: {
-            in: true,
+            timeout: 300,
           },
         }}
         anchorOrigin={{
