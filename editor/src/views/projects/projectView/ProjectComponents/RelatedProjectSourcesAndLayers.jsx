@@ -52,7 +52,7 @@ const RelatedProjectSourcesAndLayers = ({
           id="related-project-lines-casing"
         />
         <Layer
-          beforeId="related-project-lines-casing"
+          beforeId="components-placeholder"
           {...{
             ...MAP_STYLES["related-project-lines"].layerProps,
             layout: {
@@ -62,7 +62,7 @@ const RelatedProjectSourcesAndLayers = ({
           }}
         />
         <Layer
-          beforeId="related-project-lines-casing"
+          beforeId="components-placeholder"
           {...{
             ...MAP_STYLES["project-lines-muted"].layerProps,
             layout: {
