@@ -30,8 +30,8 @@ const PAGE_SIZE = 10;
  * (i.e., when the file is already attached to the funding row)
  */
 const CustomRow = (props) => {
-  const { attachedFiles, ...rowProps } = props;
-  const isDisabled = attachedFiles?.some(
+  const { existingRecords, ...rowProps } = props;
+  const isDisabled = existingRecords?.some(
     (file: AttachedFilesType) =>
       file?.moped_project_file?.project_file_id === rowProps.rowId
   );
@@ -124,7 +124,7 @@ const AttachExistingFileTable = ({
           )
         }
         slots={{ row: CustomRow }}
-        slotProps={{ row: { attachedFiles } }}
+        slotProps={{ row: { existingRecords: attachedFiles } }}
         loading={loading}
       />
     </Box>
