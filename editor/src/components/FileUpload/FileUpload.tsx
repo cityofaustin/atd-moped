@@ -1,15 +1,15 @@
-import React, { useState } from "react";
-
-// Internal functions
+import { useState } from "react";
 import config from "../../config";
 
-// File Pond Library
 import { FilePond, registerPlugin } from "react-filepond";
+import type {
+  FilePondErrorDescription,
+  FilePondFile,
+  ProcessServerConfigFunction,
+} from "filepond";
 import FilePondPluginImageExifOrientation from "filepond-plugin-image-exif-orientation";
 import FilePondPluginImagePreview from "filepond-plugin-image-preview";
 import FilePondPluginFileValidateSize from "filepond-plugin-file-validate-size";
-
-// Import FilePond styles
 import "filepond/dist/filepond.min.css";
 import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css";
 import { Alert, Grid } from "@mui/material";
@@ -22,30 +22,42 @@ registerPlugin(
   FilePondPluginFileValidateSize
 );
 
-const FileUpload = (props) => {
+interface FileUploadProps {
+  /** Maximum number of files. Defaults to 1. */
+  limit?: number;
+  projectId?: string;
+  sizeLimit?: string;
+  onFileAdded?: (
+    error: FilePondErrorDescription | null,
+    file: FilePondFile
+  ) => void;
+  /** Called with the S3 object key once a file has been uploaded */
+  onFileProcessed?: (key: string) => void;
+}
+
+type QueryParams = Record<string, string | number | boolean>;
+
+interface FileSignature {
+  url: string;
+  fields: Record<string, string>;
+}
+
+const FileUpload = (props: FileUploadProps) => {
   const maxFiles = props?.limit ?? 1;
 
   /**
-   * @constant {Object} - A key value dictionary, where the key
-   * is the name of the file, the value are the credentials as
-   * provided by S3.
-   * @function setFileSignatures
+   * A key value dictionary, where the key is the name of the file,
+   * and the value are the credentials as provided by S3.
    */
-  const [fileSignatures, setFileSignatures] = useState({});
+  const [fileSignatures, setFileSignatures] = useState<
+    Record<string, FileSignature>
+  >({});
 
-  /**
-   * @constant {string[]} - A list of errors as detected anywhere in this component
-   * @function setErrors
-   */
-  const [errors, setErrors] = useState([]);
+  // A list of errors as detected anywhere in this component
+  const [errors, setErrors] = useState<string[]>([]);
 
-  /**
-   * Generates a URL given a list of parameters. It URI-Encodes the parameters
-   * @param {string} url - The base URL
-   * @param {string[]} params - A list of parameters
-   * @return {string}
-   */
-  const withQuery = (url, params) => {
+  // Generates a URL given a list of parameters. It URI-Encodes the parameters
+  const withQuery = (url: string, params: QueryParams) => {
     const query = Object.keys(params)
       .filter((k) => params[k] !== undefined)
       .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
@@ -58,9 +70,8 @@ const FileUpload = (props) => {
    * This function is triggered before a file is added and processed.
    * It attempts to retrieve permission to upload a file to S3
    * @param {Object} item - The file object as provided by FilePond
-   * @return {Promise<boolean>}
    */
-  const handleBeforeAdd = async (item) => {
+  const handleBeforeAdd = async (item: FilePondFile) => {
     // strip out & because of file upload bug
     // https://github.com/cityofaustin/atd-data-tech/issues/11900#issuecomment-1505701452
     const filteredFilename = item.filename.replace("&", "_");
@@ -72,7 +83,6 @@ const FileUpload = (props) => {
       withQuery(`${config.env.APP_API_ENDPOINT}/files/request-signature`, {
         file: filteredFilename,
         ...(props?.projectId ? { project_id: props.projectId } : {}),
-        ...(props?.uploadType ? { type: props.uploadType } : {}),
       }),
       {
         headers: {
@@ -131,7 +141,10 @@ const FileUpload = (props) => {
    * @param {str} error - String containing the error
    * @param {Object} file - The file object, including metadata.
    */
-  const handleFileAdded = (error, file) => {
+  const handleFileAdded = (
+    error: FilePondErrorDescription | null,
+    file: FilePondFile
+  ) => {
     if (error) {
       setErrors([
         `Error attempting to add file '${file.filename}'. Please reload your page and try again or contact the Data & Technology Services department. Feedback message: ${errors}`,
@@ -155,7 +168,7 @@ const FileUpload = (props) => {
    * @function abort - Abort function callback
    * @return {{abort: abort}}
    */
-  const handleProcessing = (
+  const handleProcessing: ProcessServerConfigFunction = (
     fieldName,
     file,
     metadata,

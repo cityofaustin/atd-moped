@@ -1,10 +1,31 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { Box, Tooltip } from "@mui/material";
-import { GridRow } from "@mui/x-data-grid-pro";
+import {
+  GridRow,
+  type GridColDef,
+  type GridRowSelectionModel,
+  type RowPropsOverrides,
+  type GridRowProps,
+} from "@mui/x-data-grid-pro";
 import MopedDataGrid from "src/components/DataGridPro/MopedDataGrid";
 import ProjectFileLink from "src/views/projects/projectView/ProjectFiles/ProjectFileLink";
 import { useQuery } from "@apollo/client";
 import { PROJECT_FILE_ATTACHMENTS } from "src/queries/project";
+import { type MopedProjectFilesQuery } from "src/gql/graphql";
+import { type AttachedFilesType } from "src/views/projects/projectView/ProjectFunding/helpers";
+
+type AttachExistingFileRow =
+  MopedProjectFilesQuery["moped_project_files"][number] & {
+    attachedFiles?: AttachedFilesType[];
+  }; // union attached files? how does this get attached files
+
+interface AttachExistingFileTableProps {
+  projectId: number;
+  handleRowSelection: (newSelection: GridRowSelectionModel) => void;
+  attachedFiles: AttachedFilesType[];
+}
+
+type CustomRowProps = GridRowProps & RowPropsOverrides;
 
 const PAGE_SIZE = 10;
 
@@ -12,10 +33,11 @@ const PAGE_SIZE = 10;
  * Custom row component that shows a tooltip when the row is disabled
  * (i.e., when the file is already attached to the funding row)
  */
-const CustomRow = (props) => {
-  const { attachedFiles, ...rowProps } = props;
-  const isDisabled = attachedFiles?.some(
-    (file) => file?.moped_project_file?.project_file_id === rowProps.rowId
+const CustomRow = (props: CustomRowProps) => {
+  const { existingRecords, ...rowProps } = props;
+  const isDisabled = existingRecords?.some(
+    (file: AttachedFilesType) =>
+      file?.moped_project_file?.project_file_id === rowProps.rowId
   );
 
   if (isDisabled) {
@@ -31,7 +53,7 @@ const CustomRow = (props) => {
   return <GridRow {...rowProps} />;
 };
 
-const useColumns = () =>
+const useColumns = (): GridColDef<AttachExistingFileRow>[] =>
   useMemo(() => {
     return [
       {
@@ -48,11 +70,13 @@ const useColumns = () =>
         renderCell: ({ row }) => (
           // Box wrapper workaround for ProjectFileLink styles not applying properly within flex cell needed to center align
           <Box sx={{ minWidth: 0, overflow: "hidden", width: "100%" }}>
-            <ProjectFileLink
-              fileKey={row?.file_key}
-              fileUrl={row?.file_url}
-              fileName={row?.file_url} // Pass url as fileName to match edit cell value
-            />
+            {row.file_key && row.file_url && (
+              <ProjectFileLink
+                fileKey={row.file_key}
+                fileUrl={row.file_url}
+                fileName={row.file_url} // Pass url as fileName to match edit cell value
+              />
+            )}
           </Box>
         ),
       },
@@ -63,7 +87,7 @@ const AttachExistingFileTable = ({
   projectId,
   handleRowSelection,
   attachedFiles = [],
-}) => {
+}: AttachExistingFileTableProps) => {
   const { loading, data } = useQuery(PROJECT_FILE_ATTACHMENTS, {
     variables: { projectId },
     fetchPolicy: "no-cache",
@@ -78,7 +102,7 @@ const AttachExistingFileTable = ({
 
   return (
     <Box sx={{ width: "100%", pt: 2 }}>
-      <MopedDataGrid
+      <MopedDataGrid<AttachExistingFileRow>
         autoHeight
         columns={dataGridColumns}
         disableColumnMenu
@@ -99,11 +123,12 @@ const AttachExistingFileTable = ({
         onRowSelectionModelChange={handleRowSelection}
         isRowSelectable={(row) =>
           !attachedFiles.some(
-            (file) => file?.moped_project_file?.project_file_id === row.id
+            (file: AttachedFilesType) =>
+              file?.moped_project_file?.project_file_id === row.id
           )
         }
         slots={{ row: CustomRow }}
-        slotProps={{ row: { attachedFiles } }}
+        slotProps={{ row: { existingRecords: attachedFiles } }}
         loading={loading}
       />
     </Box>

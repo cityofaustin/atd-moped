@@ -1,3 +1,4 @@
+import React from "react";
 import {
   Grid,
   TextField,
@@ -10,23 +11,38 @@ import {
   Switch,
 } from "@mui/material";
 import FileUpload from "src/components/FileUpload/FileUpload";
+import { type GetFundingLookupsQuery } from "src/gql/graphql";
+import type { FilePondFile, FilePondErrorDescription } from "filepond";
 
-/**
- * Form for uploading a single file to S3 and saving the file metadata to the database
- * @param {number} projectId - integer representing the project id. This is used to generate the S3 presigned URL for file upload
- * @param {Object[]} fileTypesLookup - array of file types lookup options
- * @param {string} fileType- Contains an integer representing file type (see moped_file_types DB table)
- * @param {bool} externalFile - True if user toggled external file switch
- * @param {function} handleFileNameChange - onChange handler for file name text field
- * @param {function} handleFileDescriptionChange - onChange handler for file description text field
- * @param {function} handleFileTypeChange - onChange handler for file type select
- * @param {function} handleExternalLinkChange - onChange handler for external file link text field
- * @param {function} handleToggleChange - onChange handler for external file toggle switch
- * @param {function} handleOnFileProcessed - callback for when a file has been processed
- * @param {function} handleOnFileAdded - callback for when a file has been added
- *
- * @returns {JSX.Element}
- */
+interface FileUploadSingleProps {
+  /** integer representing the project id. This is used to generate the S3 presigned URL for file upload */
+  projectId?: number;
+  /** array of file types lookup options */
+  fileTypesLookup: GetFundingLookupsQuery["moped_file_types"];
+  /** Contains an integer representing file type (see moped_file_types DB table) */
+  fileType: GetFundingLookupsQuery["moped_file_types"][number]["id"] | "";
+  /** True if user toggled external file switch */
+  externalFile: boolean;
+  /** onChange handler for file name text field */
+  handleFileNameChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  /** onChange handler for file description text field */
+  handleFileDescriptionChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  /** onChange handler for file type select */
+  handleFileTypeChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  /** onChange handler for external file link text field */
+  handleExternalLinkChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  /** onChange handler for external file toggle switch */
+  handleToggleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  /** callback for when a file has been processed */
+  handleOnFileProcessed: (fileKey: string) => void;
+  /** callback for when a file has been added */
+  handleOnFileAdded: (
+    error: FilePondErrorDescription,
+    file: FilePondFile
+  ) => void;
+}
+
+// Form for uploading a single file to S3 and saving the file metadata to the database
 const FileUploadSingle = ({
   projectId,
   fileTypesLookup,
@@ -39,7 +55,7 @@ const FileUploadSingle = ({
   handleToggleChange,
   handleOnFileProcessed,
   handleOnFileAdded,
-}) => {
+}: FileUploadSingleProps) => {
   return (
     <Grid container style={{ marginTop: "5px" }}>
       <Grid
@@ -68,7 +84,7 @@ const FileUploadSingle = ({
           <Select
             labelId="select-dropdown-filetype"
             sx={(theme) => ({ width: theme.spacing(25) })}
-            value={fileType}
+            value={String(fileType)}
             label="Type"
             onChange={handleFileTypeChange}
           >
@@ -132,7 +148,7 @@ const FileUploadSingle = ({
           <FileUpload
             limit={1}
             sizeLimit={"1024MB"}
-            projectId={projectId}
+            projectId={String(projectId)}
             onFileProcessed={handleOnFileProcessed}
             onFileAdded={handleOnFileAdded}
           />

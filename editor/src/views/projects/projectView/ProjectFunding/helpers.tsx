@@ -88,6 +88,34 @@ export type DraftFundingRow = {
 
 export type FundingRowForGrid = SavedFundingRow | DraftFundingRow;
 
+type ECaprisFileConnectionData = {
+  addFileConnection: {
+    files_ecapris_fundings: {
+      data: {
+        project_id: number;
+        entity_id: number | null;
+      };
+    };
+  };
+  entityId: number | null;
+  project_id: number;
+};
+
+type FundingFileConnectionData = {
+  addFileConnection: {
+    files_project_fundings: {
+      data: {
+        entity_id: number | null;
+      };
+    };
+  };
+  entityId: number | null;
+  project_id: null;
+};
+
+export type FileConnectionData =
+  ECaprisFileConnectionData | FundingFileConnectionData;
+
 type GridFDUOption = {
   fdu: string;
   ecapris_funding_id: number | null;
@@ -278,35 +306,39 @@ export const isCellEditable = (params: GridCellParams) => {
   }
 };
 
-// creates object needed in the file attachement mutation
+// creates object needed in the file attachment mutation
 export const createFundingFileConnectionData = (
   fundingRecord: FundingRowForGrid,
   projectId: number
-) => {
+): FileConnectionData | null => {
   if (fundingRecord.isNew) return null; // Can't attach files to draft records
 
   const entityId = fundingRecord?.proj_funding_id;
   const isSyncedFromECapris = fundingRecord?.is_synced_from_ecapris ?? false;
-  const addFileConnection = isSyncedFromECapris
-    ? {
+  if (isSyncedFromECapris) {
+    return {
+      addFileConnection: {
         files_ecapris_fundings: {
           data: {
             project_id: projectId,
             entity_id: entityId,
           },
         },
-      }
-    : {
-        files_project_fundings: {
-          data: {
-            entity_id: entityId,
-          },
-        },
-      };
+      },
+      entityId,
+      project_id: projectId,
+    };
+  }
   return {
-    addFileConnection,
+    addFileConnection: {
+      files_project_fundings: {
+        data: {
+          entity_id: entityId,
+        },
+      },
+    },
     entityId,
-    ...(isSyncedFromECapris && { project_id: projectId }),
+    project_id: null,
   };
 };
 
@@ -326,6 +358,16 @@ type UseColumnsProps = {
   handleSnackbar: HandleSnackbar;
   shouldSyncEcaprisFunding: boolean;
   projectECaprisSubprojectId: string | null;
+};
+
+export type AttachedFilesType = {
+  id: number;
+  moped_project_file: {
+    file_key: null | string; // check
+    file_name: string;
+    file_url: string | null;
+    project_file_id: number;
+  };
 };
 
 const getAppropriatedAmount = (
@@ -591,7 +633,6 @@ export const useColumns = ({
                 return (
                   <AttachedFile
                     key={file.project_file_id}
-                    // @ts-expect-error Migrating ProjectFilesAttachmentDialog to TS captured in issue #29892
                     fileRecordId={file_record.id}
                     file={file}
                     refetch={refetch}
