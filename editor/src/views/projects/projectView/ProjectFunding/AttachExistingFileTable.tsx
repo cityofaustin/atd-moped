@@ -4,6 +4,8 @@ import {
   GridRow,
   type GridColDef,
   type GridRowSelectionModel,
+  type RowPropsOverrides,
+  type GridRowProps,
 } from "@mui/x-data-grid-pro";
 import MopedDataGrid from "src/components/DataGridPro/MopedDataGrid";
 import ProjectFileLink from "src/views/projects/projectView/ProjectFiles/ProjectFileLink";
@@ -23,13 +25,15 @@ interface AttachExistingFileTableProps {
   attachedFiles: AttachedFilesType[];
 }
 
+type CustomRowProps = GridRowProps & RowPropsOverrides;
+
 const PAGE_SIZE = 10;
 
 /**
  * Custom row component that shows a tooltip when the row is disabled
  * (i.e., when the file is already attached to the funding row)
  */
-const CustomRow = (props) => {
+const CustomRow = (props: CustomRowProps) => {
   const { existingRecords, ...rowProps } = props;
   const isDisabled = existingRecords?.some(
     (file: AttachedFilesType) =>
