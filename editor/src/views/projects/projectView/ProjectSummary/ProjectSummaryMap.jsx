@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import MapGL, { NavigationControl } from "react-map-gl/mapbox";
 import { Box } from "@mui/material";
 import ProjectSummaryMapFallback from "./ProjectSummaryMapFallback";
@@ -28,11 +28,14 @@ const ProjectSummaryMap = ({ data }) => {
     useAllComponentsFeatureCollection(projectComponents);
   const childComponentsFeatureCollection =
     useAllComponentsFeatureCollection(childComponents);
+  // Keep this array stable across rerenders that do not change components.
+  // A new array would rebuild the feature collection and refit the map.
+  const projectAndChildComponents = useMemo(
+    () => [...projectComponents, ...childComponents],
+    [projectComponents, childComponents]
+  );
   const projectAndChildComponentsFeatureCollection =
-    useAllComponentsFeatureCollection([
-      ...projectComponents,
-      ...childComponents,
-    ]);
+    useAllComponentsFeatureCollection(projectAndChildComponents);
 
   useZoomToExistingComponents(
     mapRefState,
