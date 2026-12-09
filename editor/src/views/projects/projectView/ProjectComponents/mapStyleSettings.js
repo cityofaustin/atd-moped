@@ -131,10 +131,10 @@ export const MAP_STYLES = {
       type: "circle",
       paint: {
         "circle-radius": pointsCircleRadiusStops,
-        "circle-stroke-color": COLORS.grey,
+        "circle-stroke-color": COLORS.mutedGray,
         "circle-stroke-width": 2,
         "circle-stroke-opacity": 0.9,
-        "circle-color": COLORS.grey,
+        "circle-color": COLORS.mutedGray,
         "circle-opacity": 0.9,
       },
     },
@@ -147,7 +147,7 @@ export const MAP_STYLES = {
       type: "line",
       paint: {
         "line-width": lineWidthStops,
-        "line-color": COLORS.grey,
+        "line-color": COLORS.mutedGray,
       },
       layout: {
         "line-cap": "round",
