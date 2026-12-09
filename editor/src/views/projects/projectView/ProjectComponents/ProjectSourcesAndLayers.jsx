@@ -75,16 +75,16 @@ const ProjectSourcesAndLayers = ({
         <Layer
           beforeId="components-placeholder"
           {...{
-            ...MAP_STYLES["component-lines-casing"].layerProps,
+            ...MAP_STYLES["component-lines-outline"].layerProps,
             layout: {
-              ...MAP_STYLES["component-lines-casing"].layerProps.layout,
+              ...MAP_STYLES["component-lines-outline"].layerProps.layout,
               visibility:
                 isViewingComponents || shouldShowMutedFeatures
                   ? "visible"
                   : "none",
             },
           }}
-          id="project-lines-casing"
+          id="project-lines-outline"
         />
         <Layer
           beforeId="components-placeholder"

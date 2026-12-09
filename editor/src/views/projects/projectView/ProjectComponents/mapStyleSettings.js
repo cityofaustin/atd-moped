@@ -22,7 +22,7 @@ export const lineWidthStops = {
   ],
 };
 
-const lineCasingWidthStops = {
+const lineOutlineWidthStops = {
   stops: [
     // Keep a 1px casing around component lines at each zoom level.
     [10, 4],
@@ -37,14 +37,14 @@ const lineCasingWidthStops = {
  * Note - we set the underlays as interactive to give users more clickable area
  */
 export const MAP_STYLES = {
-  "component-lines-casing": {
+  "component-lines-outline": {
     isInteractive: false,
     layerProps: {
-      id: "component-lines-casing",
+      id: "component-lines-outline",
       type: "line",
       paint: {
-        "line-width": lineCasingWidthStops,
-        "line-color": COLORS.white,
+        "line-width": lineOutlineWidthStops,
+        "line-color": COLORS.black,
       },
       layout: {
         "line-cap": "round",

@@ -40,16 +40,16 @@ const RelatedProjectSourcesAndLayers = ({
         <Layer
           beforeId="components-placeholder"
           {...{
-            ...MAP_STYLES["component-lines-casing"].layerProps,
+            ...MAP_STYLES["component-lines-outline"].layerProps,
             layout: {
-              ...MAP_STYLES["component-lines-casing"].layerProps.layout,
+              ...MAP_STYLES["component-lines-outline"].layerProps.layout,
               visibility:
                 shouldShowNonMutedFeatures || shouldShowMutedFeatures
                   ? "visible"
                   : "none",
             },
           }}
-          id="related-project-lines-casing"
+          id="related-project-lines-outline"
         />
         <Layer
           beforeId="components-placeholder"
