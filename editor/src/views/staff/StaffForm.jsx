@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { formatApiErrors, transformFormDataIntoDatabaseTypes } from "./helpers";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { WORKGROUPS_QUERY } from "src/queries/workgroups";
 import { findHighestRole, nonLoginUserRole } from "src/auth/claims";
@@ -68,7 +68,6 @@ const StaffForm = ({
     register,
     handleSubmit,
     control,
-    watch,
     formState: { isSubmitting, errors },
     reset,
   } = useForm({
@@ -112,7 +111,9 @@ const StaffForm = ({
     setIsUserApiLoading(false);
   };
 
-  const currentSelectedRole = watch("roles");
+  const currentSelectedRole = useWatch({ control, name: "roles" });
+  const email = useWatch({ control, name: "email" });
+  const formValues = useWatch({ control });
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -435,7 +436,8 @@ const StaffForm = ({
               reset={reset}
               handleCloseModal={handleCloseModal}
               setModalState={setModalState}
-              watch={watch}
+              email={email}
+              formValues={formValues}
             />
           )}
           <StaffFormConfirmModal
