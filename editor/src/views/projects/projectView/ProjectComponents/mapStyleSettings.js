@@ -22,9 +22,8 @@ export const lineWidthStops = {
   ],
 };
 
-const lineOutlineWidthStops = {
+export const lineOutlineWidthStops = {
   stops: [
-    // Keep a 1px casing around component lines at each zoom level.
     [10, 4],
     [20, 12],
   ],
