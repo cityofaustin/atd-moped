@@ -108,7 +108,6 @@ const ComponentForm = ({
   const {
     handleSubmit,
     control,
-    watch,
     setValue,
     trigger,
     formState: { isDirty, isValid, errors },
@@ -148,14 +147,17 @@ const ComponentForm = ({
     subcomponents,
     signal,
     schoolBeacon,
-  ] = watch([
-    "component",
-    "phase",
-    "completionDate",
-    "subcomponents",
-    "signal",
-    "schoolBeacon",
-  ]);
+  ] = useWatch({
+    control,
+    name: [
+      "component",
+      "phase",
+      "completionDate",
+      "subcomponents",
+      "signal",
+      "schoolBeacon",
+    ],
+  });
 
   const isPhaseNameSimpleComplete = isPhaseOptionSimpleComplete(phase);
   const subphaseOptions = useSubphaseOptions(phase?.data.moped_subphases);
@@ -182,7 +184,7 @@ const ComponentForm = ({
   const [hasToggledPhaseSwitch, setHasToggledPhaseSwitch] = useState(false);
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: watch("phase"),
+    parentValue: phase,
     dependentFieldName: "subphase",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.subphase,
@@ -190,7 +192,7 @@ const ComponentForm = ({
   });
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: watch("phase"),
+    parentValue: phase,
     dependentFieldName: "completionDate",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.completionDate,
@@ -198,7 +200,7 @@ const ComponentForm = ({
   });
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: watch("component"),
+    parentValue: component,
     dependentFieldName: "signal",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.signal,
@@ -207,7 +209,7 @@ const ComponentForm = ({
 
   // todo: preserve subcomponent choices if allowed when switching b/t component types
   useResetDependentFieldOnParentFieldChange({
-    parentValue: watch("component"),
+    parentValue: component,
     dependentFieldName: "subcomponents",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.subcomponents,
@@ -217,7 +219,7 @@ const ComponentForm = ({
 
   // todo: preserve work type if allowed when switching b/t component types
   useResetDependentFieldOnParentFieldChange({
-    parentValue: watch("component"),
+    parentValue: component,
     dependentFieldName: "work_types",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.work_types,
@@ -226,7 +228,7 @@ const ComponentForm = ({
   });
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: watch("signal"),
+    parentValue: signal,
     dependentFieldName: "locationDescription",
     comparisonVariable: "properties.id",
     valueToSet: signal ? getSignalOptionLabel(signal) : "",
@@ -234,7 +236,7 @@ const ComponentForm = ({
   });
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: watch("schoolBeacon"),
+    parentValue: schoolBeacon,
     dependentFieldName: "locationDescription",
     comparisonVariable: "properties.id",
     valueToSet: schoolBeacon
