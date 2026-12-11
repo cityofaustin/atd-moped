@@ -17,7 +17,7 @@ import { type AttachedFilesType } from "src/views/projects/projectView/ProjectFu
 type AttachExistingFileRow =
   MopedProjectFilesQuery["moped_project_files"][number] & {
     attachedFiles?: AttachedFilesType[];
-  }; // union attached files? how does this get attached files
+  };
 
 interface AttachExistingFileTableProps {
   projectId: number;

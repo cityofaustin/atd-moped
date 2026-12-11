@@ -265,7 +265,7 @@ const ProjectFilesAttachmentDialog = ({
         <AttachmentTabPanel value={tabValue} index={1}>
           <AttachExistingFileTable
             projectId={projectId}
-            handleRowSelection={handleRowSelection} // this is a data grid thing
+            handleRowSelection={handleRowSelection}
             attachedFiles={filesAttachedToId}
           />
         </AttachmentTabPanel>
