@@ -9,7 +9,16 @@ import pandas as pd
 import shapely
 
 from srts_data import METRIC_CRS
-from srts_rules import COVERS_OTHER_FEATURE_PCT, ON_FEATURE_PCT, SNAP_TO_INTERSECTION_M, tolerance_m
+from srts_rules import (
+    COVERS_OTHER_FEATURE_PCT,
+    CTN_SEGMENT_SNAP_M,
+    LINE_ON_SEGMENTS_PCT,
+    MAX_SNAP_STRETCH,
+    ON_FEATURE_PCT,
+    SEGMENT_ALONG_PCT,
+    SNAP_TO_INTERSECTION_M,
+    tolerance_m,
+)
 
 
 def is_missing(geometry):
@@ -84,7 +93,9 @@ def find_features_drawn_on(components, srts, linked_pairs=frozenset(), only_comp
     is_linked = [pair in linked_pairs for pair in zip(nearby["project_component_id"], nearby["feature_key"])]
     keep = (nearby["geometry_type"] == nearby["srts_type"]) & ~pd.Series(is_linked, index=nearby.index)
     if only_components is not None or only_features is not None:
-        keep &= nearby["project_component_id"].isin(only_components or ()) | nearby["feature_key"].isin(only_features or ())
+        keep &= nearby["project_component_id"].isin(only_components or ()) | nearby["feature_key"].isin(
+            only_features or ()
+        )
     nearby = nearby[keep]
     pairs = []
     for component_geometry, component_id, geometry_type, key in zip(
@@ -121,6 +132,46 @@ def find_intersections_to_snap_to(srts, ctn_intersections):
         }
         for key, row in nearest.iterrows()
     }
+
+
+def find_segments_to_snap_to(line, segments):
+    """
+    The CTN street segments a line runs along, for rule 4.
+
+    Args:
+        line: A line in meters
+        segments (GeoDataFrame): CTN street segments in meters
+    Returns:
+        list: The index labels of the segments, or None when the line doesn't lie along street segments
+    """
+    if is_missing(line):
+        return None
+    near = segments.iloc[segments.sindex.query(line.buffer(CTN_SEGMENT_SNAP_M), predicate="intersects")]
+    along = [
+        label
+        for label, segment in zip(near.index, near.geometry)
+        if (share_within(segment, line, CTN_SEGMENT_SNAP_M) or 0) >= SEGMENT_ALONG_PCT
+    ]
+    if not along:
+        return None
+    snapped = shapely.union_all(segments.geometry.loc[along].to_numpy())
+    if snapped.length > line.length * MAX_SNAP_STRETCH:
+        return None
+    on_segments = share_within(line, snapped, CTN_SEGMENT_SNAP_M)
+    return along if (on_segments or 0) >= LINE_ON_SEGMENTS_PCT else None
+
+
+def mostly_overlap(geometries, geometry_type):
+    """Whether each of these geometries has at least ON_FEATURE_PCT of itself within the tolerance of each other one"""
+    if any(is_missing(g) for g in geometries):
+        return False
+    tolerance = tolerance_m(geometry_type)
+    return all(
+        (share_within(a, b, tolerance) or 0) >= ON_FEATURE_PCT
+        for i, a in enumerate(geometries)
+        for j, b in enumerate(geometries)
+        if i != j
+    )
 
 
 def nearest_component_by_project(components, geometry, within_m):

@@ -12,8 +12,11 @@ import geopandas as gpd
 import pandas as pd
 import requests
 import shapely
+from shapely.geometry import shape
 
+import srts_rules as rules
 from hasura_secrets import HASURA
+from srts_queries import GET_COMPONENTS
 
 SCRIPT_DIR = Path(__file__).parent
 DATA_DIR = SCRIPT_DIR / "data"
@@ -30,6 +33,9 @@ SRTS_SERVICE_URL = (
 SRTS_LAYER_IDS = {"points": 0, "lines": 1}
 CTN_INTERSECTIONS_URL = (
     "https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/CTN_Intersections_MOPED_FS/FeatureServer/0"
+)
+CTN_SEGMENTS_URL = (
+    "https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/CTN_Segments_MOPED_FS/FeatureServer/0"
 )
 AGOL_PAGE_SIZE = 1000
 AGOL_TIMEOUT_SECONDS = 60
@@ -133,12 +139,63 @@ def read_srts(path):
     return srts
 
 
-def load_ctn_intersections():
-    """The street network intersections that the editor links components to, downloaded once a day"""
-    path = DATA_DIR / f"ctn_intersections_{datetime.now():%Y-%m-%d}.geojson"
+def feature_key(feature):
+    """How a feature is known in this run: its SRTS ID, or its GIS ID when it has no SRTS ID"""
+    srts_id = rules.clean_text(feature.get("SRTS_ID"))
+    if srts_id:
+        return srts_id
+    gis_id = rules.format_srts_value("GIS_ID", feature.get("GIS_ID"))
+    return f"GIS {gis_id}" if gis_id else f"OBJECTID {int(feature['OBJECTID'])}"
+
+
+def load_srts(path):
+    """
+    Returns:
+        tuple: Features with an SRTS ID and features without one, each indexed by feature_key, in WGS84
+    """
+    features = read_srts(path)
+    features.index = [feature_key(feature) for feature in features.to_dict("records")]
+    with_id = features[features["SRTS_ID"].notna()]
+    duplicates = sorted(set(with_id.index[with_id.index.duplicated()]))
+    if duplicates:
+        raise ValueError(f"SRTS IDs must be unique to match on them. Duplicates: {duplicates}")
+    return with_id, features[features["SRTS_ID"].isna()]
+
+
+def add_srts_source_args(parser):
+    parser.add_argument(
+        "--source", choices=["file", "agol"], default="file", help="Read SRTS from a saved file or from AGOL"
+    )
+    parser.add_argument("--srts-file", help="The saved SRTS GeoJSON to read with --source file. Default: the newest.")
+
+
+def srts_path_from_args(args):
+    """Downloads SRTS with --source agol. Otherwise the file given, or the newest one saved in data/."""
+    if args.source == "agol":
+        return download_srts()
+    if args.srts_file:
+        return Path(args.srts_file)
+    saved = sorted(DATA_DIR.glob("srts_agol_*.geojson"))
+    if not saved:
+        raise SystemExit("No saved SRTS file in data/. Use --source agol.")
+    print(f"Reading the newest saved SRTS file, {saved[-1].name}.")
+    return saved[-1]
+
+
+def load_ctn_layer(name, url):
+    """A street network layer that the editor links components to, downloaded once a day"""
+    path = DATA_DIR / f"{name}_{datetime.now():%Y-%m-%d}.geojson"
     if not path.exists():
-        save_geojson(download_agol_layer(CTN_INTERSECTIONS_URL), path)
+        save_geojson(download_agol_layer(url), path)
     return gpd.read_file(path)
+
+
+def load_ctn_intersections():
+    return load_ctn_layer("ctn_intersections", CTN_INTERSECTIONS_URL)
+
+
+def load_ctn_segments():
+    return load_ctn_layer("ctn_segments", CTN_SEGMENTS_URL)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -157,6 +214,19 @@ def hasura(env, query, variables=None):
     if "data" not in data:
         raise ValueError(data)
     return data["data"]
+
+
+def read_components(env):
+    """Every component, indexed by project_component_id, with its geometry in WGS84"""
+    rows = hasura(env, GET_COMPONENTS)["component_arcgis_online_view"]
+    for row in rows:
+        row["geometry"] = shape(row["geometry"]) if row["geometry"] else None
+    components = gpd.GeoDataFrame(rows, geometry="geometry", crs=WGS84).set_index("project_component_id", drop=False)
+    components["substantial_completion_date"] = pd.to_datetime(
+        components["substantial_completion_date"], utc=True, errors="coerce"
+    )
+    components["project_name_full"] = components["project_name_full"].fillna("")
+    return components
 
 
 def confirm_write(env, action):

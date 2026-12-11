@@ -36,7 +36,7 @@ query GetSrtsComponents {
     feature_drawn_points(where: { is_deleted: { _eq: false } }) { id created_at created_by_user_id }
     feature_drawn_lines(where: { is_deleted: { _eq: false } }) { id created_at created_by_user_id }
     feature_intersections(where: { is_deleted: { _eq: false } }) { id intersection_id created_at created_by_user_id }
-    feature_street_segments(where: { is_deleted: { _eq: false } }) { id created_at created_by_user_id }
+    feature_street_segments(where: { is_deleted: { _eq: false } }) { id ctn_segment_id created_at created_by_user_id }
     feature_signals(where: { is_deleted: { _eq: false } }) { id }
     feature_school_beacons(where: { is_deleted: { _eq: false } }) { id }
   }
@@ -152,6 +152,7 @@ mutation UpdateComponents(
   $feature_drawn_points_rows: [feature_drawn_points_insert_input!]!
   $feature_drawn_lines_rows: [feature_drawn_lines_insert_input!]!
   $feature_intersections_rows: [feature_intersections_insert_input!]!
+  $feature_street_segments_rows: [feature_street_segments_insert_input!]!
 ) {
   update_moped_proj_components_many(updates: $updates) {
     affected_rows
@@ -175,6 +176,9 @@ mutation UpdateComponents(
     affected_rows
   }
   insert_feature_intersections(objects: $feature_intersections_rows) {
+    affected_rows
+  }
+  insert_feature_street_segments(objects: $feature_street_segments_rows) {
     affected_rows
   }
   insert_moped_proj_component_tags(
@@ -211,8 +215,36 @@ mutation InsertNotes($objects: [moped_proj_notes_insert_input!]!) {
 """
 
 # ---------------------------------------------------------------------------------------------------------------
-# srts_rename_potentials.py
+# srts_normalize.py
 # ---------------------------------------------------------------------------------------------------------------
+
+# What a copy of a component for another lettered part of its split SRTS ID carries over. Geometry isn't copied:
+# srts_refresh.py draws each copy from its own part.
+GET_COMPONENTS_TO_COPY = """
+query GetComponentsToCopy($ids: [Int!]!) {
+  moped_proj_components(where: { project_component_id: { _in: $ids } }) {
+    project_component_id
+    project_id
+    component_id
+    description
+    location_description
+    phase_id
+    subphase_id
+    completion_date
+    moped_proj_component_work_types(where: { is_deleted: { _eq: false } }) { work_type_id }
+    moped_proj_components_subcomponents(where: { is_deleted: { _eq: false } }) { subcomponent_id }
+    moped_proj_component_tags(where: { is_deleted: { _eq: false } }) { component_tag_id }
+  }
+}
+"""
+
+UPDATE_SRTS_IDS = """
+mutation UpdateSrtsIds($updates: [moped_proj_components_updates!]!) {
+  update_moped_proj_components_many(updates: $updates) {
+    affected_rows
+  }
+}
+"""
 
 # Projects with the SRTS tag (by its slug before or after the rename) or with SRTS components
 GET_SRTS_PROJECTS = """

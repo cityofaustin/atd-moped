@@ -11,6 +11,7 @@ applying the migration to a local copy of production, so the local links show th
 
     python srts_review_workbook.py
 """
+
 import argparse
 from datetime import datetime
 
@@ -38,43 +39,43 @@ ISSUE_ORDER = {code: index for index, code in enumerate(ISSUES)}
 RULES = [
     (
         "1. Matching",
-        "A component is updated only when its SRTS ID exactly matches one SRTS feature and it isn't drawn on a different SRTS feature. Every other ID is listed for review and the component isn't changed.",
+        "First, IDs typed differently than in SRTS are rewritten the way SRTS has them ('2k - 626' to '2K - 626', 'EarlyOut-01' to 'EO - 001'). An ID SRTS splits into lettered parts becomes the part the component is drawn on, and a component drawn across several parts is copied for each other part. Then a component is updated only when its SRTS ID exactly matches one SRTS feature and it isn't drawn on a different SRTS feature. Every other ID is listed for review and the component isn't changed.",
     ),
     (
-        "2. Phase",
-        "SRTS moves a component's phase forward or fills in a blank one, and never moves it back. If Moped is further along, on hold, or canceled, it's listed for review. A Potential Projects copy behind SRTS, when a delivery project has the same ID, isn't changed.",
+        "2. Project names",
+        "Run by srts_normalize.py, before the refresh. 'Unfunded Needs' becomes 'Potential Projects' in SRTS project names and descriptions, school types are spelled out, and the SRTS Unfunded tag becomes SRTS Potentials.",
     ),
     (
-        "3. Completion date",
-        "When SRTS is Complete, its date fills in or replaces the Moped date. When SRTS isn't Complete, no date is written and any date on either side is listed for review.",
-    ),
-    (
-        "4. Location description",
-        "SRTS LOCATION fills in a blank location description. Different text already there stays and is listed as FYI.",
-    ),
-    (
-        "5. Description lines",
-        "SRTS fields with no Moped column are added as 'SRTS <Field>: value' lines in the component description. Other text is left alone. The Recommendation and Schools lines from the 2023 import are only added when missing.",
-    ),
-    (
-        "6. Geometry",
-        "SRTS replaces where a component is drawn unless the two are within 1 m. An SRTS Intersection point within 30 m of a street intersection is linked to it. Old geometry is soft deleted. Not written: point vs. line, signals and beacons, and two components of the same type with one ID in one project.",
-    ),
-    (
-        "7. New components",
-        "An SRTS feature that no component has the ID of, and that no component is drawn on, becomes a component in the SRTS QA project, with suggested projects on the first line of its description. Someone then moves it.",
-    ),
-    (
-        "8. Photos",
-        "Each SRTS PHOTO_URL becomes a Photo link in the Files tab of each project with a component for that feature.",
-    ),
-    (
-        "9. Tag and note",
+        "3. Tag and note",
         "Every component updated or created gets the SRTS Import 2026 tag. Each project with changes gets one internal note counting them.",
     ),
     (
-        "10. Project names",
-        "'Unfunded Needs' becomes 'Potential Projects' in SRTS project names and descriptions, school types are spelled out, and the SRTS Unfunded tag becomes SRTS Potentials.",
+        "4. Geometry",
+        "Neither side wins by default. An SRTS Intersection point within 50 m of a street network (CTN) intersection is linked to it and takes the CTN point. For lines, the longer of Moped and SRTS is kept when they overlap; lines that don't overlap are listed (Check). A written SRTS Street line is linked to the CTN segments it runs along when it lies within 10 m of them; sidewalks and trails aren't snapped. Other points keep Moped's point, and are listed when over 20 m from SRTS's. Missing geometry is filled in. Two components of the same type with one ID in one project are updated when they mostly overlap (Check) and left alone otherwise (Review first). Not written: point vs. line, signals and beacons, and SRTS features with no geometry. Old geometry is soft deleted.",
+    ),
+    (
+        "5. Phase",
+        "SRTS moves a component's phase forward or fills in a blank one, and never moves it back. If Moped is further along, on hold, or canceled, it's listed for review. A Potential Projects copy behind SRTS, when a delivery project has the same ID, is changed too.",
+    ),
+    (
+        "6. Completion date",
+        "When SRTS is Complete, its date fills in or replaces the Moped date. When SRTS isn't Complete, no date is written and any date on either side is listed for review.",
+    ),
+    (
+        "7. Location description",
+        "SRTS LOCATION fills in a blank location description. Different text already there stays and is listed as FYI.",
+    ),
+    (
+        "8. Description lines",
+        "SRTS fields with no Moped column are added as 'SRTS <Field>: value' lines in the component description. Other text is left alone. The Recommendation and Schools lines from the 2023 import are only added when missing or blank, and are compared ignoring the import's trailing ' +' or ' ~' and the order of schools.",
+    ),
+    (
+        "9. New components",
+        "An SRTS feature that no component has the ID of, and that no component is drawn on, becomes a component in the SRTS QA project, with up to three suggested projects on the first line of its description. Someone then moves it.",
+    ),
+    (
+        "10. Photos",
+        "Each SRTS PHOTO_URL becomes a Photo link in the Files tab of each project with a component for that feature.",
     ),
     (
         "11. Bond FDUs (experimental)",
@@ -86,9 +87,9 @@ CHANGE_COLUMNS = [
     ("Project ID", 11),
     ("Project", 44),
     ("Component ID", 13),
-    ("SRTS ID", 11),
+    ("SRTS ID", 22),
     ("Component type", 30),
-    ("Action", 9),
+    ("Action", 10),
     ("Phase", 26),
     ("Completion date", 24),
     ("Location description", 32),
@@ -181,6 +182,10 @@ def project_summary(project_id, rename, counts, photos, fdus):
     parts = []
     if counts.get("Update"):
         parts.append(f"{counts['Update']} components updated")
+    if counts.get("Copy"):
+        parts.append(f"{counts['Copy']} components copied for split SRTS IDs")
+    if counts.get("ID fixed"):
+        parts.append(f"{counts['ID fixed']} SRTS IDs fixed")
     if counts.get("Create"):
         parts.append(f"{counts['Create']} components created")
     if rename is not None and to_bool(rename["name_changed"]):
@@ -194,7 +199,9 @@ def project_summary(project_id, rename, counts, photos, fdus):
     return " · ".join(parts)
 
 
-def write_changes(sheet, updates, inserts, photos, renames, funding, review, qa_project_id, today_name):
+def write_changes(
+    sheet, updates, inserts, photos, renames, id_changes, copies, funding, review, qa_project_id, today_name
+):
     style_header(sheet, CHANGE_COLUMNS)
     sheet.sheet_properties.outlinePr.summaryBelow = False
 
@@ -203,15 +210,33 @@ def write_changes(sheet, updates, inserts, photos, renames, funding, review, qa_
         if row["project_component_id"] is not None and not pd.isna(row["project_component_id"]):
             flags.setdefault(int(row["project_component_id"]), []).append((int(row["priority"]), row["issue"]))
 
+    # From srts_normalize.py: SRTS IDs it changed, and the copies it made, by component
+    id_change_rows = (
+        {as_id(row["project_component_id"]): row for row in id_changes.to_dict("records")} if len(id_changes) else {}
+    )
+    copy_rows = (
+        {as_id(row["new_project_component_id"]): row for row in copies.to_dict("records")} if len(copies) else {}
+    )
+
+    def srts_id_text(component_id, srts_id):
+        change = id_change_rows.get(component_id)
+        if change is not None:
+            return change_text(change["srts_id_before"], change["srts_id_after"])
+        copy = copy_rows.get(component_id)
+        if copy is not None:
+            return f"{copy['srts_id']} (copy of {copy['copy_of']})"
+        return srts_id
+
     components = []
     for row in updates.to_dict("records") if len(updates) else []:
+        component_id = as_id(row["project_component_id"])
         components.append(
             {
                 "project_id": as_id(row["project_id"]),
-                "project_component_id": as_id(row["project_component_id"]),
-                "srts_id": row["srts_id"],
+                "project_component_id": component_id,
+                "srts_id": srts_id_text(component_id, row["srts_id"]),
                 "component_type": row["component_type"],
-                "action": "Update",
+                "action": "Copy" if component_id in copy_rows else "Update",
                 "phase": (
                     change_text(row["phase_before"], row["phase_after"]) if to_bool(row["phase_changed"]) else None
                 ),
@@ -238,6 +263,21 @@ def write_changes(sheet, updates, inserts, photos, renames, funding, review, qa_
                 "location": change_text("new", row["location_after"]) if row["location_after"] else None,
                 "geometry": row["geometry_change"],
                 "description": (row["description"] or "").replace("\n", " | "),
+            }
+        )
+    listed = {c["project_component_id"] for c in components}
+    for component_id, row in list(id_change_rows.items()) + list(copy_rows.items()):
+        if component_id in listed or component_id is None:
+            continue
+        is_copy = component_id in copy_rows
+        components.append(
+            {
+                "project_id": as_id(row["project_id"]),
+                "project_component_id": component_id,
+                "srts_id": srts_id_text(component_id, None),
+                "component_type": row["component_type"],
+                "action": "Copy" if is_copy else "ID fixed",
+                **dict.fromkeys(("phase", "date", "location", "geometry", "description")),
             }
         )
     by_project = {}
@@ -287,9 +327,11 @@ def write_changes(sheet, updates, inserts, photos, renames, funding, review, qa_
             for column in range(7, 12):
                 if values[column - 1]:
                     sheet.cell(row=row_number, column=column).fill = FILLS["changed"]
+            if "→" in str(c["srts_id"]) or c["action"] == "Copy":
+                sheet.cell(row=row_number, column=4).fill = FILLS["changed"]
             if component_flags:
                 sheet.cell(row=row_number, column=12).fill = FILLS[component_flags[0][0]]
-            if c["action"] == "Update":
+            if c["action"] in ("Update", "ID fixed"):
                 add_link(
                     sheet.cell(row=row_number, column=13), moped_url("prod", project_id, c["project_component_id"])
                 )
@@ -377,7 +419,7 @@ def write_readme(sheet, runs, changes_last_row):
     line("How to read this", font=bold)
     line(
         "Changes",
-        "Every project the migration changes, as a blue row, with each of its components under it. Green cells are the values the migration writes. Use the 1 and 2 buttons at the top left to collapse or expand the components.",
+        "Every project the migration changes, as a blue row, with each of its components under it. Green cells are the values the migration writes. Action is Update, Copy (a copy made for another lettered part of a split SRTS ID), ID fixed (only the SRTS ID changed), or Create (a new component in SRTS QA). Use the 1 and 2 buttons at the top left to collapse or expand the components.",
     )
     line(
         "Needs review",
@@ -393,10 +435,18 @@ def write_readme(sheet, runs, changes_last_row):
     changes = "Changes!$F$2:$F$" + str(max(changes_last_row, 2))
 
     def count_changed(column):
-        return f'=COUNTIFS({changes},"Update",Changes!${column}$2:${column}${max(changes_last_row, 2)},"<>")'
+        """Components already in Moped, updated or copied, with something written in this column"""
+        return (
+            f'=COUNTIFS({changes},"<>",{changes},"<>Create",'
+            f'Changes!${column}$2:${column}${max(changes_last_row, 2)},"<>")'
+        )
 
+    srts_ids = "Changes!$D$2:$D$" + str(max(changes_last_row, 2))
     for label, formula in (
         ("Components updated", f'=COUNTIF({changes},"Update")'),
+        ("Components copied for split SRTS IDs", f'=COUNTIF({changes},"Copy")'),
+        ("Components with only their SRTS ID fixed", f'=COUNTIF({changes},"ID fixed")'),
+        ("   SRTS ID fixed (old → new)", f'=COUNTIF({srts_ids},"*→*")'),
         ("   Phase changed", count_changed("G")),
         ("   Completion date added or replaced", count_changed("H")),
         ("   Location description filled in", count_changed("I")),
@@ -434,7 +484,7 @@ def write_readme(sheet, runs, changes_last_row):
 
 def main(args):
     runs = {
-        "Rename": args.rename_dir or find_latest_run("rename", args.env, not args.dry_runs),
+        "Normalize": args.normalize_dir or find_latest_run("normalize", args.env, not args.dry_runs),
         "Refresh": args.refresh_dir or find_latest_run("refresh", args.env, not args.dry_runs),
         "Bond FDUs": args.bond_dir or find_latest_run("bond_fdus", args.env, not args.dry_runs),
     }
@@ -443,13 +493,15 @@ def main(args):
     for step, run_dir in runs.items():
         print(f"{step}: {run_dir}")
 
-    renames = read_run_csv(runs["Rename"], "renames.csv")
+    renames = read_run_csv(runs["Normalize"], "renames.csv")
+    id_changes = read_run_csv(runs["Normalize"], "srts_ids.csv")
+    copies = read_run_csv(runs["Normalize"], "copies.csv")
     updates = read_run_csv(runs["Refresh"], "updates.csv")
     inserts = read_run_csv(runs["Refresh"], "inserts.csv")
     photos = read_run_csv(runs["Refresh"], "photo_files.csv")
     funding = read_run_csv(runs["Bond FDUs"], "funding.csv")
     review = pd.concat(
-        [read_run_csv(runs["Refresh"], "review.csv"), read_run_csv(runs["Bond FDUs"], "review.csv")], ignore_index=True
+        [read_run_csv(runs[step], "review.csv") for step in ("Normalize", "Refresh", "Bond FDUs")], ignore_index=True
     )
     for column in ("fdu", "project_component_id", "component_type", "suggestion"):
         if column not in review.columns:
@@ -460,7 +512,7 @@ def main(args):
     qa_project_id = int(qa_ids[0]) if len(qa_ids) else None
     # Names as they are in production today, before the rename
     names = {}
-    for frame in (updates, review, funding):
+    for frame in (id_changes, updates, review, funding):
         if len(frame):
             for project_id, name in zip(frame["project_id"], frame["project_name"]):
                 if project_id is not None and not pd.isna(project_id) and name:
@@ -476,7 +528,17 @@ def main(args):
     readme = workbook.active
     readme.title = "Read me"
     changes_last_row = write_changes(
-        workbook.create_sheet("Changes"), updates, inserts, photos, renames, funding, review, qa_project_id, today_name
+        workbook.create_sheet("Changes"),
+        updates,
+        inserts,
+        photos,
+        renames,
+        id_changes,
+        copies,
+        funding,
+        review,
+        qa_project_id,
+        today_name,
     )
     write_review(workbook.create_sheet("Needs review"), review, inserts, qa_project_id, today_name)
     write_readme(readme, runs, changes_last_row)
@@ -492,7 +554,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--dry-runs", action="store_true", help="Use the latest run of each step even if it's a dry run"
     )
-    parser.add_argument("--rename-dir", type=lambda p: SCRIPT_DIR / p, help="A run folder to use instead of the latest")
+    parser.add_argument(
+        "--normalize-dir", type=lambda p: SCRIPT_DIR / p, help="A run folder to use instead of the latest"
+    )
     parser.add_argument(
         "--refresh-dir", type=lambda p: SCRIPT_DIR / p, help="A run folder to use instead of the latest"
     )

@@ -1,47 +1,50 @@
 #!/usr/bin/env python3
 """
-Rules 1 to 9 of the SRTS migration (atd-data-tech#30641): updates Moped components from the SRTS layer, matched
+Rules 1 and 3 to 10 of the SRTS migration (atd-data-tech#30641): updates Moped components from the SRTS layer, matched
 by SRTS ID, creates components for SRTS features missing from Moped, links SRTS photos, and lists everything a
 person should look at. Dry run by default: nothing is written to Moped without --apply.
 
 The rules are in srts_rules.py. This script gathers the values each rule needs, applies the rules, writes the plan
 to output/refresh/<run>/, and with --apply writes the plan to Moped.
 """
+
 import argparse
 import json
 import uuid
 from datetime import datetime
-from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
-from shapely.geometry import mapping, shape
+from shapely.geometry import mapping
 
 import srts_rules as rules
 from srts_data import (
-    DATA_DIR,
     METRIC_CRS,
     SCRIPT_USER_ID,
     WGS84,
+    add_srts_source_args,
     confirm_write,
-    download_srts,
     hasura,
     load_ctn_intersections,
+    load_ctn_segments,
+    load_srts,
     make_run_dir,
-    read_srts,
+    read_components,
+    srts_path_from_args,
     write_csv,
     write_in_batches,
 )
 from srts_geometry import (
     find_features_drawn_on,
     find_intersections_to_snap_to,
+    find_segments_to_snap_to,
     is_missing,
     measure,
+    mostly_overlap,
     nearest_component_by_project,
     nearest_component_distance,
 )
 from srts_queries import (
-    GET_COMPONENTS,
     GET_COMPONENTS_BY_GIS_ID,
     GET_LOOKUPS,
     GET_PHOTO_FILES,
@@ -67,34 +70,12 @@ DRAWN_FEATURE_TABLES = {
     "Line": ("feature_drawn_lines", "drawnByUserLine"),
 }
 INTERSECTION_SOURCE_LAYER = "ATD_ADMIN.CTN_Intersections"
+STREET_SEGMENT_SOURCE_LAYER = "ATD_ADMIN.CTN"
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # Loading
 # ---------------------------------------------------------------------------------------------------------------
-
-
-def feature_key(feature):
-    """How a feature is known in this run: its SRTS ID, or its GIS ID when it has no SRTS ID"""
-    srts_id = rules.clean_text(feature.get("SRTS_ID"))
-    if srts_id:
-        return srts_id
-    gis_id = rules.format_srts_value("GIS_ID", feature.get("GIS_ID"))
-    return f"GIS {gis_id}" if gis_id else f"OBJECTID {int(feature['OBJECTID'])}"
-
-
-def load_srts(path):
-    """
-    Returns:
-        tuple: Features with an SRTS ID and features without one, each indexed by feature_key, in WGS84
-    """
-    features = read_srts(path)
-    features.index = [feature_key(feature) for feature in features.to_dict("records")]
-    with_id = features[features["SRTS_ID"].notna()]
-    duplicates = sorted(set(with_id.index[with_id.index.duplicated()]))
-    if duplicates:
-        raise ValueError(f"SRTS IDs must be unique to match on them. Duplicates: {duplicates}")
-    return with_id, features[features["SRTS_ID"].isna()]
 
 
 def load_moped(env):
@@ -103,14 +84,7 @@ def load_moped(env):
         tuple: Every component, indexed by project_component_id, in WGS84; the stored fields and geometry rows of
             each component with an SRTS ID; and the lookups
     """
-    rows = hasura(env, GET_COMPONENTS)["component_arcgis_online_view"]
-    for row in rows:
-        row["geometry"] = shape(row["geometry"]) if row["geometry"] else None
-    components = gpd.GeoDataFrame(rows, geometry="geometry", crs=WGS84).set_index("project_component_id", drop=False)
-    components["substantial_completion_date"] = pd.to_datetime(
-        components["substantial_completion_date"], utc=True, errors="coerce"
-    )
-    components["project_name_full"] = components["project_name_full"].fillna("")
+    components = read_components(env)
     details = {row["project_component_id"]: row for row in hasura(env, GET_SRTS_COMPONENTS)["moped_proj_components"]}
     lookups = hasura(
         env,
@@ -186,7 +160,24 @@ def measure_links(links, components_metric, srts_metric):
     return links
 
 
-def find_id_problems(matched, links, components, srts, components_metric, srts_metric):
+def same_location_suggestion(location, srts):
+    """For an ID that isn't in SRTS: the SRTS features at the same location, which it may mean"""
+    key = rules.location_key(location)
+    if not key:
+        return None
+    same = [
+        srts_id
+        for srts_id, srts_location in zip(srts.index, srts["LOCATION"])
+        if rules.location_key(srts_location) == key
+    ]
+    if not same:
+        return None
+    return (
+        f"SRTS has {', '.join(same[:3])} at {srts.at[same[0], 'LOCATION']}. Change the SRTS ID if it's the same work."
+    )
+
+
+def find_id_problems(matched, links, components, details, srts, components_metric, srts_metric):
     """
     Rule 1 review rows, and the components the script holds back because they may have the wrong ID.
 
@@ -202,6 +193,8 @@ def find_id_problems(matched, links, components, srts, components_metric, srts_m
             suggestion = f"Change the SRTS ID to {component.srts_key}"
         elif component.match == "not_in_srts":
             detail = f"{component.srts_key} isn't in SRTS" if component.srts_key else "Doesn't look like an SRTS ID"
+            location = details.get(component.project_component_id, {}).get("location_description")
+            suggestion = same_location_suggestion(location, srts)
         else:
             parts = links[links["project_component_id"] == component.project_component_id]
             detail = f"SRTS has {', '.join(parts['srts_id'])}"
@@ -269,44 +262,75 @@ def component_fields(component):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Rules 2 to 6. Updates
+# Rules 4 to 8. Updates
 # ---------------------------------------------------------------------------------------------------------------
 
 
-def geometry_row(table_feature_type, srts_geometry, intersection):
+def as_multi(geometry):
+    geometry = mapping(geometry)
+    if geometry["type"] in ("Point", "LineString"):
+        geometry = {"type": f"Multi{geometry['type']}", "coordinates": [geometry["coordinates"]]}
+    return geometry
+
+
+def whole_number(value):
+    return None if value is None or pd.isna(value) else int(value)
+
+
+def geometry_rows(table_feature_type, srts_geometry, intersection=None, segments=None):
     """
     Returns:
-        tuple: The feature table to insert into and its row: a street network intersection, or the SRTS shape
+        tuple: The feature table to insert into and its rows: a CTN intersection, the CTN street segments a line
+            runs along, or the SRTS shape
     """
+    writer = {"created_by_user_id": SCRIPT_USER_ID, "updated_by_user_id": SCRIPT_USER_ID}
     if intersection:
-        geometry = mapping(intersection["geometry"])
-        if geometry["type"] == "Point":
-            geometry = {"type": "MultiPoint", "coordinates": [geometry["coordinates"]]}
         row = {
             "intersection_id": intersection["intersection_id"],
-            "geography": geometry,
+            "geography": as_multi(intersection["geometry"]),
             "source_layer": INTERSECTION_SOURCE_LAYER,
         }
-        return "feature_intersections", {
-            **row,
-            "created_by_user_id": SCRIPT_USER_ID,
-            "updated_by_user_id": SCRIPT_USER_ID,
-        }
+        return "feature_intersections", [{**row, **writer}]
+    if segments is not None:
+        rows = [
+            {
+                "ctn_segment_id": int(segment["CTN_SEGMENT_ID"]),
+                "full_street_name": rules.clean_text(segment["FULL_STREET_NAME"]),
+                "from_address_min": whole_number(segment["FROM_ADDRESS_MIN"]),
+                "to_address_max": whole_number(segment["TO_ADDRESS_MAX"]),
+                "line_type": rules.clean_text(segment["LINE_TYPE"]),
+                "geography": as_multi(segment.geometry),
+                "source_layer": STREET_SEGMENT_SOURCE_LAYER,
+                **writer,
+            }
+            for _, segment in segments.iterrows()
+        ]
+        return "feature_street_segments", rows
     table, source_layer = DRAWN_FEATURE_TABLES[table_feature_type]
-    geometry = mapping(srts_geometry)
-    if geometry["type"] == "LineString":
-        geometry = {"type": "MultiLineString", "coordinates": [geometry["coordinates"]]}
-    row = {"geography": geometry, "source_layer": source_layer, "project_extent_id": str(uuid.uuid4())}
-    return table, {**row, "created_by_user_id": SCRIPT_USER_ID, "updated_by_user_id": SCRIPT_USER_ID}
+    row = {"geography": as_multi(srts_geometry), "source_layer": source_layer, "project_extent_id": str(uuid.uuid4())}
+    return table, [{**row, **writer}]
 
 
-def describe_geometry(intersection, srts_type):
-    return f"Linked to intersection {intersection['intersection_id']}" if intersection else f"SRTS {srts_type.lower()}"
+def snap_line(srts_id, srts_project_type, context):
+    """The CTN street segments to write instead of the SRTS line, or None (rule 4)"""
+    if not rules.should_snap_to_segments(srts_project_type):
+        return None
+    segments, segments_metric = context["segments"]
+    labels = find_segments_to_snap_to(context["srts_metric"].geometry.loc[srts_id], segments_metric)
+    return segments.loc[labels] if labels else None
+
+
+def describe_geometry(intersection, srts_type, segments=None):
+    if intersection:
+        return f"Linked to intersection {intersection['intersection_id']}"
+    if segments is not None:
+        return f"Linked to CTN segments {', '.join(str(int(i)) for i in segments['CTN_SEGMENT_ID'])}"
+    return f"SRTS {srts_type.lower()}"
 
 
 def plan_component_update(component, detail, feature, link_measures, context):
     """
-    Apply rules 2 to 6 to one component that matches exactly one SRTS feature.
+    Apply rules 4 to 8 to one component that matches exactly one SRTS feature.
 
     Returns:
         tuple: The update row, or None when nothing changes, and review rows
@@ -319,17 +343,10 @@ def plan_component_update(component, detail, feature, link_measures, context):
     review = []
     changes = {}
 
-    # Rules 2 and 3
-    is_potentials_copy_of_delivery = rules.is_potentials_project(component["project_name_full"]) and bool(
-        context["delivery_projects"].get(feature.name)
-    )
-    phase_id, date, issues = rules.plan_phase_and_date(
-        status, srts_date, moped_phase, moped_date, is_potentials_copy_of_delivery
-    )
+    # Rules 5 and 6. Phase and completion date
+    phase_id, date, issues = rules.plan_phase_and_date(status, srts_date, moped_phase, moped_date)
     for issue in issues:
         details = {
-            "potentials_copy_behind": f"SRTS is {status} and this copy is {moped_phase}. Delivery project: "
-            + ", ".join(map(str, sorted(context["delivery_projects"].get(feature.name, [])))),
             "srts_complete_no_date": f"Moped date is {moped_date or 'blank'}",
             "date_but_not_complete": f"SRTS is {status}. SRTS date {srts_date or 'blank'}, Moped date {moped_date or 'blank'}.",
         }
@@ -348,7 +365,7 @@ def plan_component_update(component, detail, feature, link_measures, context):
             # takes its project's phase to show the date. Its phase doesn't change.
             changes["phase_id"] = int(component["project_phase_id"])
 
-    # Rule 4
+    # Rule 7. Location description
     location, issue = rules.plan_location(feature["LOCATION"], detail["location_description"])
     if location:
         changes["location_description"] = location
@@ -358,14 +375,14 @@ def plan_component_update(component, detail, feature, link_measures, context):
             rules.review_row(issue, f"SRTS: {srts_location} | Moped: {detail['location_description']}", **fields)
         )
 
-    # Rule 5
+    # Rule 8. Description lines
     description, changed_lines, differing = rules.plan_description(detail["description"], feature)
     if description != (detail["description"] or ""):
         changes["description"] = description
     for label in differing:
         review.append(rules.review_row("description_line_differs", f"{label} differs. Moped text kept.", **fields))
 
-    # Rule 6
+    # Rule 4. Geometry
     geometry_write, geometry_issues, existing = plan_component_geometry(
         component, detail, feature, link_measures, context
     )
@@ -409,46 +426,64 @@ def plan_component_update(component, detail, feature, link_measures, context):
 
 
 def plan_component_geometry(component, detail, feature, link_measures, context):
-    """Gather the values rule 6 needs, apply it, and build the feature rows to write"""
+    """Gather the values rule 4 needs, apply it, and build the feature rows to write"""
     srts_id = feature.name
     srts_type = feature["GIS_FEATURE_TYPE"]
+    component_id = int(component["project_component_id"])
     existing = {table: detail[table] for table in REPLACEABLE_FEATURE_TABLES if detail[table]}
     intersection = context["intersections"].get(srts_id)
     measures = link_measures or {}
+    group = (srts_id, component["project_id"], component["component_name_full"])
+    component_geometry = context["components_metric"].geometry.loc[component_id]
+    srts_geometry = context["srts_metric"].geometry.loc[srts_id]
+    # The CTN segments an SRTS line would be written as. A component already linked to exactly them is unchanged.
+    segments = None
+    if srts_type == "Line" and component["geometry_type"] == "Line":
+        segments = snap_line(srts_id, feature["SRTS_PROJECT_TYPE"], context)
+    linked_segment_ids = {row["ctn_segment_id"] for row in detail["feature_street_segments"]}
+    already_snapped = (
+        segments is not None
+        and list(existing) == ["feature_street_segments"]
+        and linked_segment_ids == {int(i) for i in segments["CTN_SEGMENT_ID"]}
+    )
     target, issues = rules.plan_geometry(
         srts_has_geometry=not is_missing(feature.geometry),
         srts_feature_type=srts_type,
         component_geometry_type=component["geometry_type"],
         is_on_srts=bool(measures.get("is_on")),
         has_signal_or_beacon=any(detail[table] for table in FIXED_FEATURE_TABLES),
-        same_type_twice_in_project=(srts_id, component["project_id"], component["component_name_full"])
-        in context["same_type_twice"],
+        same_type_twice_in_project=group in context["same_type_twice"],
+        same_type_overlapping=group in context["same_type_overlapping"],
         has_geometry=bool(existing),
         snap_intersection_id=intersection["intersection_id"] if intersection else None,
         linked_intersection_ids=[row["intersection_id"] for row in detail["feature_intersections"]],
         only_linked_to_intersections=list(existing) == ["feature_intersections"],
         distance_m=measures.get("distance_m") if existing else None,
+        overlaps=(measures.get("component_on_pct") or 0) > 0 or (measures.get("srts_covered_pct") or 0) > 0,
+        component_length_m=0 if is_missing(component_geometry) else component_geometry.length,
+        srts_length_m=0 if is_missing(srts_geometry) else srts_geometry.length,
         srts_covered_pct=measures.get("srts_covered_pct"),
-        drawn_in_moped_since_migration=any(
-            pd.Timestamp(row["created_at"]) > rules.FEATURES_MIGRATED_AT and row["created_by_user_id"] != SCRIPT_USER_ID
-            for rows in existing.values()
-            for row in rows
-        ),
+        already_snapped=already_snapped,
     )
     if not target:
         return None, issues, existing
     intersection = intersection if target == "intersection" else None
-    table, row = geometry_row(srts_type, feature.geometry, intersection)
+    table, rows = geometry_rows(srts_type, feature.geometry, intersection, segments)
     if not existing:
-        summary = f"{describe_geometry(intersection, srts_type)} (had no geometry)"
+        summary = f"{describe_geometry(intersection, srts_type, segments)} (had no geometry)"
+    elif target == "srts_shape" and srts_type == "Line":
+        summary = (
+            f"{describe_geometry(intersection, srts_type, segments)} (replaced a shorter line: "
+            f"{round(component_geometry.length)} m, SRTS {round(srts_geometry.length)} m)"
+        )
     else:
         away = f", was up to {round(measures['distance_m'])} m away" if measures.get("distance_m") is not None else ""
-        summary = f"{describe_geometry(intersection, srts_type)} (replaced{away})"
+        summary = f"{describe_geometry(intersection, srts_type, segments)} (replaced{away})"
     return (
         {
             "delete_ids": {name: [item["id"] for item in rows] for name, rows in existing.items()},
             "table": table,
-            "row": {**row, "component_id": int(component["project_component_id"])},
+            "rows": [{**row, "component_id": component_id} for row in rows],
             "summary": summary,
         },
         issues,
@@ -461,18 +496,19 @@ def geometry_issue_detail(issue, component, detail, feature, link_measures):
         return f"SRTS is a {feature['GIS_FEATURE_TYPE'].lower()} and this component is a {str(component['geometry_type']).lower()}"
     if issue == "geometry_short_line_replaced":
         return f"Covered {link_measures['srts_covered_pct']}% of the SRTS line"
-    if issue == "geometry_moped_edit_replaced":
-        dates = [row["created_at"][:10] for table in REPLACEABLE_FEATURE_TABLES for row in detail[table]]
-        return f"Drawn in Moped on {max(dates)}"
+    if issue == "geometry_apart":
+        distance = link_measures.get("distance_m") if link_measures else None
+        return f"Up to {round(distance)} m apart. Moped geometry kept." if distance is not None else None
     return {
         "geometry_srts_missing": "SRTS has no geometry to copy",
         "geometry_signal": "Linked to a signal or beacon record, so it isn't moved",
         "same_type_twice_in_project": f"Each would get the whole SRTS {feature['GIS_FEATURE_TYPE'].lower()}",
+        "same_type_overlapping": "Drawn in the same place, so one may be a duplicate",
     }.get(issue)
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Rule 7. New components
+# Rule 9. New components
 # ---------------------------------------------------------------------------------------------------------------
 
 
@@ -492,7 +528,7 @@ def make_suggestion_context(components, lookups, qa_project_id):
 
 def suggest_projects(geometry, schools, srts_status, context):
     """
-    Rule 7's suggested projects for a new component, most certain first.
+    Rule 9's suggested projects for a new component, most certain first.
 
     Args:
         geometry: The feature, in METRIC_CRS
@@ -592,7 +628,7 @@ def new_feature_fields(key):
     return {"srts_id": key, "project_name": rules.QA_PROJECT_NAME, "component_type": None}
 
 
-def plan_inserts(features, lookups, intersections, qa_project_id, suggestion_context):
+def plan_inserts(features, lookups, context, qa_project_id, suggestion_context):
     """
     Returns:
         tuple: A component to create in the SRTS QA project for each new feature, and a review row for each one
@@ -623,8 +659,11 @@ def plan_inserts(features, lookups, intersections, qa_project_id, suggestion_con
         suggestions = suggest_projects(metric.geometry.loc[key], schools, status, suggestion_context)
         description, _, _ = rules.plan_description(None, feature)
         description = f"{rules.suggestion_line(suggestions)}\n{description}"
-        intersection = intersections.get(key)
-        table, row = geometry_row(feature["GIS_FEATURE_TYPE"], feature.geometry, intersection)
+        intersection = context["intersections"].get(key)
+        segments = None
+        if feature["GIS_FEATURE_TYPE"] == "Line" and key in context["srts_metric"].index:
+            segments = snap_line(key, feature["SRTS_PROJECT_TYPE"], context)
+        table, rows = geometry_rows(feature["GIS_FEATURE_TYPE"], feature.geometry, intersection, segments)
         srts_date = rules.srts_calendar_date(feature["PROJECT_END_DATE"])
         completion_date = srts_date if status == "Complete" else None
         srts_id = rules.clean_text(feature["SRTS_ID"])
@@ -639,7 +678,7 @@ def plan_inserts(features, lookups, intersections, qa_project_id, suggestion_con
             "completion_date": rules.to_moped_timestamp(completion_date) if completion_date else None,
             "created_by_user_id": SCRIPT_USER_ID,
             "updated_by_user_id": SCRIPT_USER_ID,
-            table: {"data": [row]},
+            table: {"data": rows},
         }
         top = suggestions[0] if suggestions else None
         inserts.append(
@@ -653,7 +692,7 @@ def plan_inserts(features, lookups, intersections, qa_project_id, suggestion_con
                 "phase_after": lookups_phase_name(lookups, phase_id),
                 "completion_date_after": completion_date.isoformat() if completion_date else None,
                 "location_after": new_component["location_description"],
-                "geometry_change": describe_geometry(intersection, feature["GIS_FEATURE_TYPE"]),
+                "geometry_change": describe_geometry(intersection, feature["GIS_FEATURE_TYPE"], segments),
                 "description": description,
                 "suggested_project": f"{top['project_id']} - {top['project_name']}" if top else None,
                 "certainty": top["certainty"] if top else "Low",
@@ -712,7 +751,7 @@ def review_qa_project(qa_project, components, srts, suggestion_context):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Rules 8 and 9. Photos and notes
+# Rules 10 and 3. Photos, and the tag and note
 # ---------------------------------------------------------------------------------------------------------------
 
 
@@ -785,6 +824,11 @@ def plan_notes(env, updates, inserts, note_type_id):
 # ---------------------------------------------------------------------------------------------------------------
 
 
+def ctn_segments():
+    segments = load_ctn_segments()
+    return segments, segments.to_crs(METRIC_CRS)
+
+
 def make_plan(env, srts, without_id, components, details, lookups):
     srts_metric = srts.to_crs(METRIC_CRS)
     components_metric = components.to_crs(METRIC_CRS)
@@ -794,21 +838,33 @@ def make_plan(env, srts, without_id, components, details, lookups):
     # Rule 1
     matched = match_components(components, srts)
     links = measure_links(link_components(matched, srts), components_metric, srts_metric)
-    review, held, missing_drawn_on = find_id_problems(matched, links, components, srts, components_metric, srts_metric)
+    review, held, missing_drawn_on = find_id_problems(
+        matched, links, components, details, srts, components_metric, srts_metric
+    )
     review += find_ids_in_several_projects(matched, components)
     writable = matched[(matched["match"] == "exact") & ~matched["project_component_id"].isin(held)]
 
-    # Rules 2 to 6
+    # Rules 4 to 8
     linked = links.merge(
         components[["project_component_id", "project_id", "component_name_full"]].reset_index(drop=True),
         on="project_component_id",
     )
-    counts = linked.groupby(["srts_id", "project_id", "component_name_full"])["project_component_id"].nunique()
-    is_delivery = ~matched["project_name_full"].map(rules.is_potentials_project) & matched["srts_key"].notna()
+    groups = linked.groupby(["srts_id", "project_id", "component_name_full"])["project_component_id"].apply(set)
+    groups = groups[groups.map(len) > 1]
     context = {
         "intersections": find_intersections_to_snap_to(srts_metric, load_ctn_intersections()),
-        "same_type_twice": set(counts[counts > 1].index),
-        "delivery_projects": matched[is_delivery].groupby("srts_key")["project_id"].apply(set).to_dict(),
+        "same_type_twice": set(groups.index),
+        "same_type_overlapping": {
+            key
+            for key, ids in groups.items()
+            if mostly_overlap(
+                [components_metric.geometry.loc[i] for i in sorted(ids)],
+                components.at[min(ids), "geometry_type"],
+            )
+        },
+        "segments": ctn_segments(),
+        "components_metric": components_metric,
+        "srts_metric": srts_metric,
         "phase_names": {row["phase_id"]: row["phase_name"] for row in lookups["moped_phases"]},
     }
     measures_by_component = links.set_index("project_component_id")["measures"]
@@ -825,7 +881,7 @@ def make_plan(env, srts, without_id, components, details, lookups):
         if update:
             updates.append(update)
 
-    # Rule 7
+    # Rule 9
     new_features, rows = select_new_features(
         srts, without_id, set(links["srts_id"]), missing_drawn_on, components_metric, env
     )
@@ -835,10 +891,10 @@ def make_plan(env, srts, without_id, components, details, lookups):
             find_intersections_to_snap_to(without_id.to_crs(METRIC_CRS), load_ctn_intersections())
         )
     suggestion_context = make_suggestion_context(components, lookups, qa_project_id)
-    inserts, rows = plan_inserts(new_features, lookups, context["intersections"], qa_project_id, suggestion_context)
+    inserts, rows = plan_inserts(new_features, lookups, context, qa_project_id, suggestion_context)
     review += rows + review_qa_project(qa_project, components, srts, suggestion_context)
 
-    # Rules 8 and 9
+    # Rules 10 and 3
     file_type_id = lookups["moped_file_types"][0]["id"] if lookups["moped_file_types"] else None
     photos = plan_photo_files(env, writable, srts, inserts, file_type_id)
     return {"updates": updates, "inserts": inserts, "photos": photos, "review": review, "qa_project_id": qa_project_id}
@@ -901,8 +957,8 @@ def apply_updates(env, updates, tag_id):
                 for table in REPLACEABLE_FEATURE_TABLES
             },
             **{
-                f"{table}_rows": [write["row"] for write in writes if write["table"] == table]
-                for table in ("feature_drawn_points", "feature_drawn_lines", "feature_intersections")
+                f"{table}_rows": [row for write in writes if write["table"] == table for row in write["rows"]]
+                for table in REPLACEABLE_FEATURE_TABLES
             },
         }
 
@@ -1038,7 +1094,7 @@ def write_plan(run_dir, plan, srts_path):
 
 
 def main(args):
-    srts_path = download_srts() if args.source == "agol" else Path(args.srts_file)
+    srts_path = srts_path_from_args(args)
     srts, without_id = load_srts(srts_path)
     components, details, lookups = load_moped(args.env)
     print(
@@ -1073,21 +1129,11 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-e", "--env", choices=["local", "staging", "prod"], default="local", help="Environment")
-    parser.add_argument(
-        "--source", choices=["file", "agol"], default="file", help="Read SRTS from a saved file or from AGOL"
-    )
-    parser.add_argument("--srts-file", help="The saved SRTS GeoJSON to read with --source file, from data/")
+    add_srts_source_args(parser)
     parser.add_argument(
         "--apply", action="store_true", help="Write the plan to Moped. Without this, nothing is written."
     )
     parser.add_argument(
         "--srts-id", action="append", help="Limit the writes to this SRTS ID, for a small test. Can be repeated."
     )
-    args = parser.parse_args()
-    if args.source == "file" and not args.srts_file:
-        saved = sorted(DATA_DIR.glob("srts_agol_*.geojson"))
-        if not saved:
-            parser.error("No saved SRTS file in data/. Use --source agol.")
-        args.srts_file = saved[-1]
-        print(f"Reading the newest saved SRTS file, {args.srts_file.name}.")
-    main(args)
+    main(parser.parse_args())
