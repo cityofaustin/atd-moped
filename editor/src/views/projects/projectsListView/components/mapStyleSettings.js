@@ -7,8 +7,8 @@ import {
 export const lineWidthStops = {
   stops: [
     // [zoom level, line width]
-    [10, 1.8],
-    [20, 8],
+    [10, 1.8], // 10% of the lineOutlineWidthStops width
+    [20, 8], // 20% of the lineOutlineWidthStops width
   ],
 };
 
