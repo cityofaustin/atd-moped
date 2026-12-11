@@ -1,6 +1,6 @@
 import SpeakerNotesOutlinedIcon from "@mui/icons-material/SpeakerNotesOutlined";
 import parse from "html-react-parser";
-import { type ActivityLogEntry } from "../activityLogHelpers";
+import { type ActivityLogEntry } from "src/utils/activityLogHelpers";
 
 export const formatNotesActivity = (change: ActivityLogEntry) => {
   const changeIcon = <SpeakerNotesOutlinedIcon />;
