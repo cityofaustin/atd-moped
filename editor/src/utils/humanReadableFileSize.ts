@@ -1,13 +1,17 @@
 /**
  * Format bytes as human-readable text.
  *
- * @param {int} bytes - Number of bytes.
- * @param {boolean} si - True to use metric (SI) units, aka powers of 1000. False to use binary (IEC), aka powers of 1024.
- * @param {int} dp - Number of decimal places to display.
+ * bytes - Number of bytes.
+ * si - True to use metric (SI) units, aka powers of 1000. False to use binary (IEC), aka powers of 1024.
+ * dp - Number of decimal places to display.
  *
- * @return {string} - Formatted string.
+ * return Formatted string.
  */
-const humanReadableFileSize = (bytes, si = false, dp = 1) => {
+const humanReadableFileSize = (
+  bytes: number,
+  si: boolean = false,
+  dp: number = 1
+) => {
   const thresh = si ? 1000 : 1024;
 
   if (Math.abs(bytes) < thresh) {
@@ -27,7 +31,7 @@ const humanReadableFileSize = (bytes, si = false, dp = 1) => {
     u < units.length - 1
   );
 
-  return Math.round(bytes.toFixed(dp)) + " " + units[u];
+  return bytes.toFixed(dp) + " " + units[u];
 };
 
 export default humanReadableFileSize;
