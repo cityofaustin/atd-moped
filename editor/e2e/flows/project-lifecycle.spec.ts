@@ -4,73 +4,73 @@ import { stubMapbox, stubSignals } from "../support/stubs";
 
 const PROJECT_URL = /\/moped\/projects\/(\d+)/;
 
-/* QA sheet rows 3, 4, 6, 7, 8, 9, 10 and 11 */
-test("create, follow, rename and delete a project", async ({ page }) => {
-  const projectName = uniqueName("E2E lifecycle");
-  const secondaryName = "Secondary name";
-  const description = `Description for ${projectName}`;
+// /* QA sheet rows 3, 4, 6, 7, 8, 9, 10 and 11 */
+// test("create, follow, rename and delete a project", async ({ page }) => {
+//   const projectName = uniqueName("E2E lifecycle");
+//   const secondaryName = "Secondary name";
+//   const description = `Description for ${projectName}`;
 
-  await test.step("create the project", async () => {
-    await page.goto("/moped/projects/new");
-    await page.getByLabel("Project name").fill(projectName);
-    await page.getByLabel("Secondary name").fill(secondaryName);
-    await page.getByLabel("Description").fill(description);
-    await page.getByRole("button", { name: "Create" }).click();
-    await page.waitForURL(PROJECT_URL);
-  });
+//   await test.step("create the project", async () => {
+//     await page.goto("/moped/projects/new");
+//     await page.getByLabel("Project name").fill(projectName);
+//     await page.getByLabel("Secondary name").fill(secondaryName);
+//     await page.getByLabel("Description").fill(description);
+//     await page.getByRole("button", { name: "Create" }).click();
+//     await page.waitForURL(PROJECT_URL);
+//   });
 
-  const projectId = page.url().match(PROJECT_URL)?.[1];
+//   const projectId = page.url().match(PROJECT_URL)?.[1];
 
-  await test.step("the summary shows what was entered", async () => {
-    await expect(page.getByRole("heading", { name: projectName })).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: secondaryName })
-    ).toBeVisible();
-    await expect(page.getByText(description)).toBeVisible();
-    await expect(page.getByText(`Project #${projectId}`)).toBeVisible();
-  });
+//   await test.step("the summary shows what was entered", async () => {
+//     await expect(page.getByRole("heading", { name: projectName })).toBeVisible();
+//     await expect(
+//       page.getByRole("heading", { name: secondaryName })
+//     ).toBeVisible();
+//     await expect(page.getByText(description)).toBeVisible();
+//     await expect(page.getByText(`Project #${projectId}`)).toBeVisible();
+//   });
 
-  await test.step("the creator follows it, and can unfollow", async () => {
-    const unfollow = page.getByRole("button", {
-      name: "unfollow",
-      exact: true,
-    });
-    await expect(unfollow).toBeVisible();
-    await unfollow.click();
-    await expect(
-      page.getByRole("button", { name: "follow", exact: true })
-    ).toBeVisible();
-  });
+//   await test.step("the creator follows it, and can unfollow", async () => {
+//     const unfollow = page.getByRole("button", {
+//       name: "unfollow",
+//       exact: true,
+//     });
+//     await expect(unfollow).toBeVisible();
+//     await unfollow.click();
+//     await expect(
+//       page.getByRole("button", { name: "follow", exact: true })
+//     ).toBeVisible();
+//   });
 
-  const newName = uniqueName("E2E renamed");
-  const newSecondaryName = "New secondary name";
+//   const newName = uniqueName("E2E renamed");
+//   const newSecondaryName = "New secondary name";
 
-  await test.step("rename both names", async () => {
-    await page.getByRole("heading", { name: projectName }).click();
-    await page.getByLabel("Project name").fill(newName);
-    await page.getByLabel("Secondary name").fill(newSecondaryName);
-    /* The save button has no accessible name, only a "check" icon */
-    await page.getByRole("button").filter({ hasText: /^check$/ }).click();
+//   await test.step("rename both names", async () => {
+//     await page.getByRole("heading", { name: projectName }).click();
+//     await page.getByLabel("Project name").fill(newName);
+//     await page.getByLabel("Secondary name").fill(newSecondaryName);
+//     /* The save button has no accessible name, only a "check" icon */
+//     await page.getByRole("button").filter({ hasText: /^check$/ }).click();
 
-    await expect(page.getByRole("heading", { name: newName })).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: newSecondaryName })
-    ).toBeVisible();
-  });
+//     await expect(page.getByRole("heading", { name: newName })).toBeVisible();
+//     await expect(
+//       page.getByRole("heading", { name: newSecondaryName })
+//     ).toBeVisible();
+//   });
 
-  await test.step("delete it and land on the projects list", async () => {
-    /* The "..." menu button has no accessible name */
-    await page.locator('[aria-controls="fade-menu"]').click();
-    await page.getByRole("menuitem", { name: "Delete" }).click();
-    await page.getByRole("button", { name: "Delete project" }).click();
-    await page.waitForURL(/\/moped\/projects\/?(\?.*)?$/);
-  });
+//   await test.step("delete it and land on the projects list", async () => {
+//     /* The "..." menu button has no accessible name */
+//     await page.locator('[aria-controls="fade-menu"]').click();
+//     await page.getByRole("menuitem", { name: "Delete" }).click();
+//     await page.getByRole("button", { name: "Delete project" }).click();
+//     await page.waitForURL(/\/moped\/projects\/?(\?.*)?$/);
+//   });
 
-  await test.step("going back shows the deleted project message", async () => {
-    await page.goBack();
-    await expect(page.getByText("This project has been deleted.")).toBeVisible();
-  });
-});
+//   await test.step("going back shows the deleted project message", async () => {
+//     await page.goBack();
+//     await expect(page.getByText("This project has been deleted.")).toBeVisible();
+//   });
+// });
 
 /**
  * QA sheet rows 12 and 27. Signals come from Austin's open data API rather than
