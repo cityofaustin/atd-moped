@@ -1,5 +1,4 @@
-/* Records the login session's activity, because deleting reloads the whole page */
-import { expect, test } from "../support/authDiagnostics";
+import { expect, test } from "@playwright/test";
 import { uniqueName } from "../support/hasura";
 import { stubMapbox, stubSignals } from "../support/stubs";
 

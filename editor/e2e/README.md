@@ -107,5 +107,3 @@ Then clean up the draft:
 Each run uploads an HTML report with a screenshot and video of any failure. Download `playwright-report` from the Actions run and open it with `npx playwright show-report <folder>`.
 
 **CI doesn't save traces.** Traces include request headers and browser storage, which means real login tokens, and artifacts on this public repo can be downloaded by anyone with a GitHub account. To get a trace, reproduce the failure locally, where traces are on for failed tests. Don't share those trace files outside the team.
-
-**Lost sessions.** If a test jumps to the sign-in page partway through, import `test` and `expect` from `e2e/support/authDiagnostics.ts` in place of `@playwright/test`. When a test fails, that attaches an "auth diagnostics" file and prints it to the Actions log. It lists page loads, auth-related console messages, Cognito calls, failed requests and the Cognito storage keys left at the end. Tokens and emails are redacted, so it's safe in public artifacts.
