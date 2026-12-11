@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+/* Records the login session's activity, because deleting reloads the whole page */
+import { expect, test } from "../support/authDiagnostics";
 import { uniqueName } from "../support/hasura";
 import { stubMapbox, stubSignals } from "../support/stubs";
 
@@ -64,6 +65,19 @@ test("create, follow, rename and delete a project", async ({ page }) => {
     await page.getByRole("menuitem", { name: "Delete" }).click();
     await page.getByRole("button", { name: "Delete project" }).click();
     await page.waitForURL(/\/moped\/projects\/?(\?.*)?$/);
+  });
+
+  /**
+   * Deleting reloads the whole page (window.location), so the app restores the
+   * login session from storage. In CI that sometimes lands on the sign-in page
+   * instead. The top nav only renders for a signed-in user. If this fails, the
+   * "auth diagnostics" attachment shows what the session did.
+   */
+  await test.step("still signed in after the reload", async () => {
+    await expect(
+      page.getByRole("tab", { name: "Projects" }),
+      "Signed out by the full page reload after deleting"
+    ).toBeVisible();
   });
 
   await test.step("going back shows the deleted project message", async () => {
