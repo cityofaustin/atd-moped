@@ -421,7 +421,6 @@ const OverrideFundingForm = ({
         <Grid size={12}>
           <FormControl fullWidth>
             <ControlledTextInput
-              // @ts-expect-error Migrating ControlledTextInput to TS captured in #30537
               fullWidth
               label="Description"
               multiline
@@ -477,7 +476,6 @@ const OverrideFundingForm = ({
             errorMessage={errors.funding_amount?.message}
             renderInput={(label) => (
               <ControlledTextInput
-                // @ts-expect-error Migrating ControlledTextInput to TS captured in #30537
                 fullWidth
                 label={label}
                 name="funding_amount"
