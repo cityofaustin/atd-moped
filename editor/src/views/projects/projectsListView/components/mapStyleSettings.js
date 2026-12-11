@@ -1,7 +1,7 @@
 import {
   COLORS,
   pointsCircleRadiusStops,
-  lineWidthStops as lineOutlineWidthStops,
+  lineOutlineWidthStops,
 } from "../../projectView/ProjectComponents/mapStyleSettings";
 
 export const lineWidthStops = {
@@ -44,7 +44,7 @@ export const MAP_STYLES = {
       type: "line",
       paint: {
         "line-width": lineOutlineWidthStops,
-        "line-color": COLORS.white,
+        "line-color": COLORS.black,
       },
       layout: {
         "line-cap": "round",
