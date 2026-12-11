@@ -111,10 +111,8 @@ const StaffForm = ({
     setIsUserApiLoading(false);
   };
 
-  const currentSelectedRole = useWatch({ control, name: "roles" });
-  const email = useWatch({ control, name: "email" });
-  const password = useWatch({ control, name: "password" });
   const formValues = useWatch({ control });
+  const { roles: currentSelectedRole, email, password } = formValues;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
