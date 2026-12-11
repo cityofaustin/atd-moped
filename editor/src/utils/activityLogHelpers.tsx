@@ -12,8 +12,35 @@ import { formatFilesActivity } from "./activityLogFormatters/mopedFilesActivity"
 import { formatContractsActivity } from "./activityLogFormatters/mopedContractsActivity";
 import { formatMigratedProjectActivity } from "./activityLogFormatters/mopedProjectMigrationActivity";
 import { formatMigratedProjectUpdateActivity } from "./activityLogFormatters/mopedProjectUpdateMigrationActivity";
+import { type GetMopedProjectChangesQuery } from "src/gql/graphql";
 
-export const formatActivityLogEntry = (change, lookupData, projectId) => {
+type GenericActivityLogEntry =
+  GetMopedProjectChangesQuery["moped_activity_log"][number];
+
+type ActivityLogEntry = Omit<GenericActivityLogEntry, "description"> & {
+  description: { fields: string[]; new: unknown; old: unknown }[];
+};
+
+type LookupDataType = {
+  userList: Record<number, string>,
+  phaseList: Record<number, string>,
+  subphaseList: Record<number, string>,
+  tagList: Record<number, string>,
+  entityList: Record<number, string>,
+  fundingSources: Record<number, string>,
+  fundingPrograms: Record<number, string>,
+  fundingStatus: Record<number, string>,
+  milestoneList: Record<number, string>,
+  publicProcessStatusList: Record<number, string>,
+  componentList: Record<number, string>,
+  projectTypeList: Record<number, string>,
+}
+
+export const formatActivityLogEntry = (
+  change: ActivityLogEntry,
+  lookupData: LookupDataType,
+  projectId: number
+) => {
   const changeText = [{ text: "Project was updated", style: null }];
   const changeIcon = (
     <span className="material-symbols-outlined">summarize</span>
@@ -70,9 +97,9 @@ export const formatActivityLogEntry = (change, lookupData, projectId) => {
     case "moped_proj_work_activity":
       return formatContractsActivity(change);
     case "moped_project_migration":
-      return formatMigratedProjectActivity(change);
+      return formatMigratedProjectActivity();
     case "moped_project_update_migration":
-      return formatMigratedProjectUpdateActivity(change);
+      return formatMigratedProjectUpdateActivity();
     default:
       return { changeIcon, changeText };
   }
