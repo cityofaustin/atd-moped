@@ -17,24 +17,40 @@ import { type GetMopedProjectChangesQuery } from "src/gql/graphql";
 type GenericActivityLogEntry =
   GetMopedProjectChangesQuery["moped_activity_log"][number];
 
-type ActivityLogEntry = Omit<GenericActivityLogEntry, "description"> & {
-  description: { fields: string[]; new: unknown; old: unknown }[];
+export type ActivityLogEntry = Omit<
+  GenericActivityLogEntry,
+  "description" | "record_data"
+> & {
+  description: {
+    fields: string[];
+    new: Record<string, unknown>;
+    old: Record<string, unknown>;
+  }[];
+  record_data: {
+    event: {
+      data: {
+        new: Record<string, string | number>;
+        old: Record<string, string | number>;
+      };
+      op: string;
+    };
+  };
 };
 
-type LookupDataType = {
-  userList: Record<number, string>,
-  phaseList: Record<number, string>,
-  subphaseList: Record<number, string>,
-  tagList: Record<number, string>,
-  entityList: Record<number, string>,
-  fundingSources: Record<number, string>,
-  fundingPrograms: Record<number, string>,
-  fundingStatus: Record<number, string>,
-  milestoneList: Record<number, string>,
-  publicProcessStatusList: Record<number, string>,
-  componentList: Record<number, string>,
-  projectTypeList: Record<number, string>,
-}
+export type LookupDataType = {
+  userList: Record<number, string>;
+  phaseList: Record<number, string>;
+  subphaseList: Record<number, string>;
+  tagList: Record<number, string>;
+  entityList: Record<number, string>;
+  fundingSources: Record<number, string>;
+  fundingPrograms: Record<number, string>;
+  fundingStatus: Record<number, string>;
+  milestoneList: Record<number, string>;
+  publicProcessStatusList: Record<number, string>;
+  componentList: Record<number, string>;
+  projectTypeList: Record<number, string>;
+};
 
 export const formatActivityLogEntry = (
   change: ActivityLogEntry,
