@@ -113,6 +113,7 @@ const StaffForm = ({
 
   const currentSelectedRole = useWatch({ control, name: "roles" });
   const email = useWatch({ control, name: "email" });
+  const password = useWatch({ control, name: "password" });
   const formValues = useWatch({ control });
 
   return (
@@ -437,6 +438,8 @@ const StaffForm = ({
               handleCloseModal={handleCloseModal}
               setModalState={setModalState}
               email={email}
+              password={password}
+              roles={currentSelectedRole}
               formValues={formValues}
             />
           )}
