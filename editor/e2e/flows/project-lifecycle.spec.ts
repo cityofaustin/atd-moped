@@ -73,12 +73,17 @@ test("create, follow, rename and delete a project", async ({ page }) => {
    * instead. The top nav only renders for a signed-in user. If this fails, the
    * "auth diagnostics" attachment shows what the session did.
    */
+  /*
+   * TEMPORARY, DO NOT MERGE: step disabled to confirm that going back before
+   * sign-in finishes is what loses the session. Restore it after the CI run.
+   *
   await test.step("still signed in after the reload", async () => {
     await expect(
       page.getByRole("tab", { name: "Projects" }),
       "Signed out by the full page reload after deleting"
     ).toBeVisible();
   });
+   */
 
   await test.step("going back shows the deleted project message", async () => {
     await page.goBack();
