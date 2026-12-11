@@ -69,21 +69,17 @@ test("create, follow, rename and delete a project", async ({ page }) => {
 
   /**
    * Deleting reloads the whole page (window.location), so the app restores the
-   * login session from storage. In CI that sometimes lands on the sign-in page
-   * instead. The top nav only renders for a signed-in user. If this fails, the
-   * "auth diagnostics" attachment shows what the session did.
+   * login session from storage. Leaving the page before that finishes can sign
+   * the user out: the interrupted Moped user request fails and AuthProvider
+   * calls signOut(). Going back straight away did that in about 1 in 4 CI runs.
+   * The top nav only renders once sign-in finishes, so wait for it first.
    */
-  /*
-   * TEMPORARY, DO NOT MERGE: step disabled to confirm that going back before
-   * sign-in finishes is what loses the session. Restore it after the CI run.
-   *
   await test.step("still signed in after the reload", async () => {
     await expect(
       page.getByRole("tab", { name: "Projects" }),
       "Signed out by the full page reload after deleting"
     ).toBeVisible();
   });
-   */
 
   await test.step("going back shows the deleted project message", async () => {
     await page.goBack();

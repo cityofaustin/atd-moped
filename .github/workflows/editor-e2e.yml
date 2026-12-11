@@ -67,10 +67,7 @@ jobs:
           E2E_EDITOR_PASSWORD: ${{ secrets.E2E_EDITOR_PASSWORD }}
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
-        # TEMPORARY, DO NOT MERGE: repeat the suite to catch the lost-session flake
-        # in project-lifecycle.spec.ts. No retries, so every failure is reported.
-        # Keep the run well under the 15-minute login token lifetime.
-        run: npm run test:e2e -- --repeat-each=15 --retries=0
+        run: npm run test:e2e
 
       - name: Show Hasura logs
         if: failure()
