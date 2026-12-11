@@ -1,7 +1,8 @@
 import SpeakerNotesOutlinedIcon from "@mui/icons-material/SpeakerNotesOutlined";
 import parse from "html-react-parser";
+import { type ActivityLogEntry } from "../activityLogHelpers";
 
-export const formatNotesActivity = (change) => {
+export const formatNotesActivity = (change: ActivityLogEntry) => {
   const changeIcon = <SpeakerNotesOutlinedIcon />;
   const noteType = change.record_data.event.data.new.project_note_type;
   const newIsDeleted = change.record_data.event.data.new.is_deleted;
@@ -16,7 +17,7 @@ export const formatNotesActivity = (change) => {
           style: null,
         },
         {
-          text: parse(change.record_data.event.data.new.project_note),
+          text: parse(change.record_data.event.data.new.project_note as string),
           style: "indentText",
         },
       ],

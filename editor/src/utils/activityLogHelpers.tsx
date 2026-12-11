@@ -29,8 +29,8 @@ export type ActivityLogEntry = Omit<
   record_data: {
     event: {
       data: {
-        new: Record<string, string | number>;
-        old: Record<string, string | number>;
+        new: Record<string, string | number | boolean>;
+        old: Record<string, string | number | boolean>;
       };
       op: string;
     };
