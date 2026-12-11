@@ -142,10 +142,7 @@ const EditStaffView = () => {
                       }
                       FormButtons={({
                         isSubmitting,
-                        email,
-                        password,
-                        roles,
-                        formValues,
+                        watch,
                         handleCloseModal,
                         setModalState,
                       }) => (
@@ -157,9 +154,9 @@ const EditStaffView = () => {
                             <StaffUpdateUserStatusButtons
                               isUserActive={isUserActive}
                               handleCloseModal={handleCloseModal}
-                              email={email}
-                              password={password}
-                              roles={roles}
+                              email={watch("email")}
+                              password={watch("password")}
+                              roles={watch("roles")}
                               userCognitoId={userCognitoId}
                               setModalState={setModalState}
                             />
@@ -170,7 +167,7 @@ const EditStaffView = () => {
                               setModalState={setModalState}
                               handleCloseModal={handleCloseModal}
                               userId={userId}
-                              formValues={formValues}
+                              formValues={watch()}
                             />
                           )}
                         </>

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQuery } from "@apollo/client";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
   Button,
@@ -108,6 +108,7 @@ const ComponentForm = ({
   const {
     handleSubmit,
     control,
+    watch,
     setValue,
     trigger,
     formState: { isDirty, isValid, errors },
@@ -147,17 +148,14 @@ const ComponentForm = ({
     subcomponents,
     signal,
     schoolBeacon,
-  ] = useWatch({
-    control,
-    name: [
-      "component",
-      "phase",
-      "completionDate",
-      "subcomponents",
-      "signal",
-      "schoolBeacon",
-    ],
-  });
+  ] = watch([
+    "component",
+    "phase",
+    "completionDate",
+    "subcomponents",
+    "signal",
+    "schoolBeacon",
+  ]);
 
   const isPhaseNameSimpleComplete = isPhaseOptionSimpleComplete(phase);
   const subphaseOptions = useSubphaseOptions(phase?.data.moped_subphases);
@@ -184,7 +182,7 @@ const ComponentForm = ({
   const [hasToggledPhaseSwitch, setHasToggledPhaseSwitch] = useState(false);
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: phase,
+    parentValue: watch("phase"),
     dependentFieldName: "subphase",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.subphase,
@@ -192,7 +190,7 @@ const ComponentForm = ({
   });
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: phase,
+    parentValue: watch("phase"),
     dependentFieldName: "completionDate",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.completionDate,
@@ -200,7 +198,7 @@ const ComponentForm = ({
   });
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: component,
+    parentValue: watch("component"),
     dependentFieldName: "signal",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.signal,
@@ -209,7 +207,7 @@ const ComponentForm = ({
 
   // todo: preserve subcomponent choices if allowed when switching b/t component types
   useResetDependentFieldOnParentFieldChange({
-    parentValue: component,
+    parentValue: watch("component"),
     dependentFieldName: "subcomponents",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.subcomponents,
@@ -219,7 +217,7 @@ const ComponentForm = ({
 
   // todo: preserve work type if allowed when switching b/t component types
   useResetDependentFieldOnParentFieldChange({
-    parentValue: component,
+    parentValue: watch("component"),
     dependentFieldName: "work_types",
     comparisonVariable: "value",
     valueToSet: defaultFormValues.work_types,
@@ -228,7 +226,7 @@ const ComponentForm = ({
   });
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: signal,
+    parentValue: watch("signal"),
     dependentFieldName: "locationDescription",
     comparisonVariable: "properties.id",
     valueToSet: signal ? getSignalOptionLabel(signal) : "",
@@ -236,7 +234,7 @@ const ComponentForm = ({
   });
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: schoolBeacon,
+    parentValue: watch("schoolBeacon"),
     dependentFieldName: "locationDescription",
     comparisonVariable: "properties.id",
     valueToSet: schoolBeacon
