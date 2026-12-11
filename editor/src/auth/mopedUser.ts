@@ -12,9 +12,23 @@ import type { GetUserProfileQuery } from "src/gql/graphql";
 export type MopedUser = GetUserProfileQuery["moped_users"][0];
 
 /**
+ * Hasura answered and didn't accept the user: it returned errors, or no
+ * moped_users row matches. The session can't be used, so the caller should sign
+ * out. Any other error from fetchMopedUser means the request didn't complete,
+ * such as a network failure or the page navigating away mid-request.
+ */
+export class MopedUserRejectedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MopedUserRejectedError";
+  }
+}
+
+/**
  * Fetches the user Postgres database row from Hasura
  * @param session - The Cognito user session.
  * @return The user database row
+ * @throws MopedUserRejectedError when Hasura doesn't accept the user
  */
 export const fetchMopedUser = async (session: MopedAuthSession) => {
   const token = getCognitoIdJwt(session);
@@ -42,12 +56,12 @@ export const fetchMopedUser = async (session: MopedAuthSession) => {
     };
 
     if (resData.errors) {
-      throw new Error("Error fetching user data");
+      throw new MopedUserRejectedError("Error fetching user data");
     }
 
     const userData = resData.data?.moped_users?.[0];
     if (!userData) {
-      throw new Error("No user data found");
+      throw new MopedUserRejectedError("No user data found");
     }
 
     return userData;
