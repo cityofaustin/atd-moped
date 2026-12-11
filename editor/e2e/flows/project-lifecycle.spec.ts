@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { uniqueName } from "../support/hasura";
+import { adminGql, uniqueName } from "../support/hasura";
+import { testUsers } from "../support/testUsers";
 import { stubMapbox, stubSignals } from "../support/stubs";
 
 const PROJECT_URL = /\/moped\/projects\/(\d+)/;
@@ -28,6 +29,18 @@ test("create, follow, rename and delete a project", async ({ page }) => {
     ).toBeVisible();
     await expect(page.getByText(description)).toBeVisible();
     await expect(page.getByText(`Project #${projectId}`)).toBeVisible();
+  });
+
+  await test.step("Hasura records the logged-in user as the creator", async () => {
+    const { moped_project_by_pk } = await adminGql<{
+      moped_project_by_pk: { added_by: number | null };
+    }>(
+      `query AddedBy($projectId: Int!) {
+        moped_project_by_pk(project_id: $projectId) { added_by }
+      }`,
+      { projectId: Number(projectId) }
+    );
+    expect(moped_project_by_pk.added_by).toBe(testUsers.editor.userId);
   });
 
   await test.step("the creator follows it, and can unfollow", async () => {

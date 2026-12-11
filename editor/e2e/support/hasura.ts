@@ -25,6 +25,32 @@ export const adminGql = async <T = Record<string, never>>(
   return data as T;
 };
 
+type GqlError = { message: string; extensions?: { code?: string } };
+
+/**
+ * Run a GraphQL request as an app role, so Hasura applies that role's
+ * permissions and column presets. The admin secret lets us set the session
+ * variables directly instead of logging in. Returns errors instead of throwing,
+ * so tests can check that a request is rejected.
+ */
+export const roleGql = async <T = Record<string, never>>(
+  { role, userId }: { role: string; userId: number },
+  query: string,
+  variables: Record<string, unknown> = {}
+): Promise<{ data?: T; errors?: GqlError[] }> => {
+  const response = await fetch(`${hasuraUrl}/v1/graphql`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-hasura-admin-secret": adminSecret,
+      "x-hasura-role": role,
+      "x-hasura-user-db-id": String(userId),
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  return response.json();
+};
+
 /** A name no other test run has used, so tests don't depend on each other */
 export const uniqueName = (prefix: string) =>
   `${prefix} ${Date.now()}-${Math.floor(Math.random() * 10_000)}`;
@@ -119,4 +145,39 @@ export const waitForActivity = async ({
       }
     )
     .toBe(true);
+};
+
+/** Set up related records directly so a test can start at the step it's about */
+export const insertOne = async <T = Record<string, unknown>>(
+  table: string,
+  object: Record<string, unknown>,
+  returning: string
+): Promise<T> => {
+  const data = await adminGql<Record<string, T>>(
+    `mutation InsertOne($object: ${table}_insert_input!) {
+      insert_${table}_one(object: $object) { ${returning} }
+    }`,
+    { object }
+  );
+  return data[`insert_${table}_one`];
+};
+
+/** A project's files, newest first, to check what an upload saved */
+export const projectFiles = async (projectId: number) => {
+  const { moped_project_files } = await adminGql<{
+    moped_project_files: {
+      file_name: string;
+      file_key: string | null;
+      file_size: number | null;
+    }[];
+  }>(
+    `query ProjectFiles($projectId: Int!) {
+      moped_project_files(
+        where: { project_id: { _eq: $projectId }, is_deleted: { _eq: false } }
+        order_by: { project_file_id: desc }
+      ) { file_name file_key file_size }
+    }`,
+    { projectId }
+  );
+  return moped_project_files;
 };
