@@ -1,6 +1,21 @@
+type FieldType = "text" | "boolean" | "int4" | "timestamptz" | "bpchar";
+
+type FieldConfig = {
+  icon?: string;
+  label: string;
+  type?: FieldType;
+  lookup?: string; // should be actually one of the table names?
+};
+
+type TableConfig = {
+  label: string;
+  fields: Record<string, FieldConfig>;
+};
+
+type ActivityLogTableMapType = Record<string, TableConfig>;
 
 
-export const ProjectActivityLogTableMaps = {
+export const ProjectActivityLogTableMaps: ActivityLogTableMapType = {
   moped_project: {
     label: "Project",
     fields: {
@@ -405,77 +420,62 @@ export const ProjectActivityLogTableMaps = {
       project_file_id: {
         icon: "",
         label: "ID",
-        data_type: "int4",
       },
       project_id: {
         icon: "",
         label: "Project ID",
-        data_type: "int4",
       },
       file_key: {
         icon: "",
         label: "file name",
-        data_type: "text",
       },
       file_name: {
         icon: "",
         label: "title",
-        data_type: "text",
       },
       file_description: {
         icon: "",
         label: "description",
-        data_type: "text",
       },
       file_size: {
         icon: "",
         label: "size",
-        data_type: "int4",
       },
       file_permissions: {
         icon: "",
         label: "permissions",
-        data_type: "jsonb",
       },
       file_metadata: {
         icon: "",
         label: "metadata",
-        data_type: "jsonb",
       },
       api_response: {
         icon: "",
         label: "API response",
-        data_type: "jsonb",
       },
       created_by: {
         icon: "",
         label: "created by",
-        data_type: "int4",
       },
       create_date: {
         icon: "",
         label: "create date",
-        data_type: "date",
       },
       is_scanned: {
         icon: "",
         label: "scanned flag",
-        data_type: "bool",
       },
       is_deleted: {
         icon: "",
         label: "deleted flag",
-        data_type: "bool",
       },
       file_type: {
         icon: "",
         label: "file type",
-        data_type: "integer",
       },
       file_url: {
         icon: "",
         label: "file link",
-        data_type: "text",
       },
     },
   },
@@ -558,46 +558,39 @@ export const ProjectActivityLogTableMaps = {
       project_id: {
         icon: "",
         label: "project ID",
-        data_type: "integer",
       },
       project_type_id: {
         icon: "",
         label: "project type ID",
-        data_type: "integer",
       },
       date_added: {
         icon: "",
         label: "date added",
-        data_type: "timestamptz",
       },
       created_at: {
         icon: "",
         label: "created at",
-        data_type: "timestamptz",
       },
       added_by: {
         icon: "",
         label: "added by",
-        data_type: "integer",
       },
       added_by_user_id: {
         icon: "",
         label: "added by user",
-        data_type: "integer",
       },
       id: {
         icon: "",
         label: "ID",
-        data_type: "integer",
       },
       is_deleted: {
         icon: "",
         label: "is deleted",
-        data_type: "boolean",
       },
     },
   },
   moped_proj_tags: {
+    label: "Project tags",
     fields: {
       tag_id: {
         label: "Tag ID",

@@ -52,7 +52,7 @@ export const formatFilesActivity = (change: ActivityLogEntry) => {
   const newRecord = change.record_data.event.data.new;
   const oldRecord = change.record_data.event.data.old;
 
-  const changes = [];
+  const changes:string[] = [];
 
   // loop through fields to check for differences, push label onto changes Array
   Object.keys(newRecord).forEach((field) => {
