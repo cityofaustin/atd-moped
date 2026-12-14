@@ -1,9 +1,10 @@
 import React, { useState, useCallback, useContext, useMemo } from "react";
-import { useMutation, useQuery } from "@apollo/client";
-import type {
-  ApolloError,
-  ApolloQueryResult,
-  DocumentNode,
+import {
+  useMutation,
+  useQuery,
+  type ApolloError,
+  type ApolloQueryResult,
+  type DocumentNode,
 } from "@apollo/client";
 import {
   NavLink as RouterLink,

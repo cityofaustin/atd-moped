@@ -1,6 +1,5 @@
 import React from "react";
-import { Box } from "@mui/material";
-import type { SxProps, Theme } from "@mui/material";
+import { Box, type SxProps, type Theme } from "@mui/material";
 
 interface TabPanelProps extends React.HTMLAttributes<HTMLDivElement> {
   /** The index of the currently active tab */
