@@ -1,5 +1,9 @@
 import RoomOutlinedIcon from "@mui/icons-material/RoomOutlined";
 import { ProjectActivityLogTableMaps } from "../../views/projects/projectView/ProjectActivityLogTableMaps";
+import {
+  type ActivityLogEntry,
+  type LookupDataType,
+} from "src/utils/activityLogHelpers";
 
 /** Fields which do not need to be rendered in the activity log */
 const CHANGE_FIELDS_TO_IGNORE = [
@@ -10,17 +14,17 @@ const CHANGE_FIELDS_TO_IGNORE = [
 ];
 
 export const formatComponentsActivity = (
-  change,
-  componentList,
-  phaseList,
-  subphaseList,
-  projectId
+  change: ActivityLogEntry,
+  componentList: LookupDataType["componentList"],
+  phaseList: LookupDataType["phaseList"],
+  subphaseList: LookupDataType["subphaseList"],
+  projectId: number
 ) => {
   const entryMap = ProjectActivityLogTableMaps["moped_proj_components"];
 
   const changeIcon = <RoomOutlinedIcon />;
   const component =
-    componentList[change.record_data.event.data.new.component_id];
+    componentList[change.record_data.event.data.new.component_id as number];
   const componentID = change.record_data.event.data.new.project_component_id;
   const componentLink = `/moped/projects/${projectId}?tab=map&project_component_id=${componentID}`;
   const componentText = {
@@ -28,8 +32,9 @@ export const formatComponentsActivity = (
     style: "boldText",
     link: componentLink,
   };
-  const phase = phaseList[change.record_data.event.data.new.phase_id];
-  const subphase = subphaseList[change.record_data.event.data.new.subphase_id];
+  const phase = phaseList[change.record_data.event.data.new.phase_id as number];
+  const subphase =
+    subphaseList[change.record_data.event.data.new.subphase_id as number];
   const phaseText = {
     text: phase,
     style: "boldText",
@@ -71,7 +76,7 @@ export const formatComponentsActivity = (
   }
 
   if (change.description[0].fields.includes("project_id")) {
-    if (change.record_data.event.data.old.project_id === parseInt(projectId)) {
+    if (change.record_data.event.data.old.project_id === projectId) {
       // a component was moved from this project to another project
       return {
         changeIcon,
@@ -130,7 +135,7 @@ export const formatComponentsActivity = (
   const newRecord = change.record_data.event.data.new;
   const oldRecord = change.record_data.event.data.old;
 
-  const changes = [];
+  const changes: string[] = [];
 
   // loop through fields to check for differences, push label onto changes Array
   Object.keys(newRecord).forEach((field) => {
