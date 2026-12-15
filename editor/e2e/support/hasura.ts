@@ -51,6 +51,22 @@ export const roleGql = async <T = Record<string, never>>(
   return response.json();
 };
 
+/** A contract number no other test run has used, without punctuation */
+export const uniqueContract = () => uniqueName("C-").replace(/\W/g, "");
+
+/** The user id Hasura saved as a project's creator */
+export const addedBy = async (projectId: number) => {
+  const { moped_project_by_pk } = await adminGql<{
+    moped_project_by_pk: { added_by: number | null };
+  }>(
+    `query AddedBy($projectId: Int!) {
+      moped_project_by_pk(project_id: $projectId) { added_by }
+    }`,
+    { projectId }
+  );
+  return moped_project_by_pk.added_by;
+};
+
 /** A name no other test run has used, so tests don't depend on each other */
 export const uniqueName = (prefix: string) =>
   `${prefix} ${Date.now()}-${Math.floor(Math.random() * 10_000)}`;
@@ -145,21 +161,6 @@ export const waitForActivity = async ({
       }
     )
     .toBe(true);
-};
-
-/** Set up related records directly so a test can start at the step it's about */
-export const insertOne = async <T = Record<string, unknown>>(
-  table: string,
-  object: Record<string, unknown>,
-  returning: string
-): Promise<T> => {
-  const data = await adminGql<Record<string, T>>(
-    `mutation InsertOne($object: ${table}_insert_input!) {
-      insert_${table}_one(object: $object) { ${returning} }
-    }`,
-    { object }
-  );
-  return data[`insert_${table}_one`];
 };
 
 /** A project's files, newest first, to check what an upload saved */

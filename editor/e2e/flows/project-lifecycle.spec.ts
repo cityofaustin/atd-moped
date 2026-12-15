@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminGql, uniqueName } from "../support/hasura";
+import { addedBy, uniqueName } from "../support/hasura";
 import { testUsers } from "../support/testUsers";
 import { stubMapbox, stubSignals } from "../support/stubs";
 
@@ -23,7 +23,9 @@ test("create, follow, rename and delete a project", async ({ page }) => {
   const projectId = page.url().match(PROJECT_URL)?.[1];
 
   await test.step("the summary shows what was entered", async () => {
-    await expect(page.getByRole("heading", { name: projectName })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: projectName })
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: secondaryName })
     ).toBeVisible();
@@ -32,15 +34,7 @@ test("create, follow, rename and delete a project", async ({ page }) => {
   });
 
   await test.step("Hasura records the logged-in user as the creator", async () => {
-    const { moped_project_by_pk } = await adminGql<{
-      moped_project_by_pk: { added_by: number | null };
-    }>(
-      `query AddedBy($projectId: Int!) {
-        moped_project_by_pk(project_id: $projectId) { added_by }
-      }`,
-      { projectId: Number(projectId) }
-    );
-    expect(moped_project_by_pk.added_by).toBe(testUsers.editor.userId);
+    expect(await addedBy(Number(projectId))).toBe(testUsers.editor.userId);
   });
 
   await test.step("the creator follows it, and can unfollow", async () => {
@@ -63,7 +57,10 @@ test("create, follow, rename and delete a project", async ({ page }) => {
     await page.getByLabel("Project name").fill(newName);
     await page.getByLabel("Secondary name").fill(newSecondaryName);
     /* The save button has no accessible name, only a "check" icon */
-    await page.getByRole("button").filter({ hasText: /^check$/ }).click();
+    await page
+      .getByRole("button")
+      .filter({ hasText: /^check$/ })
+      .click();
 
     await expect(page.getByRole("heading", { name: newName })).toBeVisible();
     await expect(
@@ -81,7 +78,9 @@ test("create, follow, rename and delete a project", async ({ page }) => {
 
   await test.step("going back shows the deleted project message", async () => {
     await page.goBack();
-    await expect(page.getByText("This project has been deleted.")).toBeVisible();
+    await expect(
+      page.getByText("This project has been deleted.")
+    ).toBeVisible();
   });
 });
 

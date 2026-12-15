@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminGql, roleGql, uniqueName } from "../support/hasura";
+import { addedBy, roleGql, uniqueName } from "../support/hasura";
 import { testUsers } from "../support/testUsers";
 
 /**
@@ -10,18 +10,6 @@ import { testUsers } from "../support/testUsers";
 const INSERT_PROJECT = `mutation InsertProject($object: moped_project_insert_input!) {
   insert_moped_project_one(object: $object) { project_id }
 }`;
-
-const addedBy = async (projectId: number) => {
-  const { moped_project_by_pk } = await adminGql<{
-    moped_project_by_pk: { added_by: number | null };
-  }>(
-    `query AddedBy($projectId: Int!) {
-      moped_project_by_pk(project_id: $projectId) { added_by }
-    }`,
-    { projectId }
-  );
-  return moped_project_by_pk.added_by;
-};
 
 test.describe("moped_project insert permissions", () => {
   for (const user of [testUsers.editor, testUsers.admin]) {
@@ -43,7 +31,9 @@ test.describe("moped_project insert permissions", () => {
 
     test(`${user.role} can't set added_by itself`, async () => {
       const otherUser =
-        user.userId === testUsers.editor.userId ? testUsers.admin : testUsers.editor;
+        user.userId === testUsers.editor.userId
+          ? testUsers.admin
+          : testUsers.editor;
 
       const { data, errors } = await roleGql(user, INSERT_PROJECT, {
         object: {

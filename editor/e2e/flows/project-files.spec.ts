@@ -21,8 +21,7 @@ const addLink = async (page: Page, name: string, url: string) => {
   await dialog.getByRole("combobox", { name: "Type" }).click();
   await page.getByRole("option").first().click();
   await dialog.getByRole("switch", { name: "Link to file" }).check();
-  /* This input shares its id with File name, so its label can't find it */
-  await dialog.locator("input#file-name-input").last().fill(url);
+  await dialog.getByRole("textbox", { name: "Link" }).fill(url);
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
 };
@@ -42,7 +41,9 @@ test("add, edit and delete a link file, and see the activity", async ({
 
   const renamed = `${name} renamed`;
   await row.getByRole("menuitem", { name: "Edit" }).click();
-  const edit = page.getByRole("row").filter({ has: page.getByRole("menuitem", { name: "Save" }) });
+  const edit = page
+    .getByRole("row")
+    .filter({ has: page.getByRole("menuitem", { name: "Save" }) });
   await edit.getByRole("textbox").first().fill(renamed);
   await edit.getByRole("menuitem", { name: "Save" }).click();
   const renamedRow = page.getByRole("row", { name: new RegExp(renamed) });
@@ -58,9 +59,12 @@ test("add, edit and delete a link file, and see the activity", async ({
     matches: (entry) => entry.record_data.event.data.new?.is_deleted === true,
   });
   await openTab(page, "Activity");
-  await expectActivity(page, /as a new file/);
-  await expectActivity(page, /Edited the file/);
-  await expectActivity(page, /Removed the file/);
+  await expectActivity(
+    page,
+    /as a new file/,
+    /Edited the file/,
+    /Removed the file/
+  );
 });
 
 /**
