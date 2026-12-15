@@ -66,6 +66,20 @@ test("create, follow, rename and delete a project", async ({ page }) => {
     await page.waitForURL(/\/moped\/projects\/?(\?.*)?$/);
   });
 
+  /**
+   * Deleting reloads the whole page (window.location), so the app restores the
+   * login session from storage. Leaving the page before that finishes can sign
+   * the user out: the interrupted Moped user request fails and AuthProvider
+   * calls signOut(). Going back straight away did that in about 1 in 4 CI runs.
+   * The top nav only renders once sign-in finishes, so wait for it first.
+   */
+  await test.step("still signed in after the reload", async () => {
+    await expect(
+      page.getByRole("tab", { name: "Projects" }),
+      "Signed out by the full page reload after deleting"
+    ).toBeVisible();
+  });
+
   await test.step("going back shows the deleted project message", async () => {
     await page.goBack();
     await expect(page.getByText("This project has been deleted.")).toBeVisible();
