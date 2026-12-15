@@ -23,8 +23,8 @@ export type ActivityLogEntry = Omit<
 > & {
   description: {
     fields: string[];
-    new: Record<string, unknown>;
-    old: Record<string, unknown>;
+    new: Record<string, string | number | boolean>;
+    old: Record<string, string | number | boolean>;
   }[];
   record_data: {
     event: {

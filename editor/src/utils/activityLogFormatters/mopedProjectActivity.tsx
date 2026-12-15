@@ -3,8 +3,16 @@ import SyncIcon from "@mui/icons-material/Sync";
 import SyncDisabledIcon from "@mui/icons-material/SyncDisabled";
 import { ProjectActivityLogTableMaps } from "../../views/projects/projectView/ProjectActivityLogTableMaps";
 import isEqual from "lodash.isequal";
+import {
+  type ActivityLogEntry,
+  type LookupDataType,
+} from "../activityLogHelpers";
 
-export const formatProjectActivity = (change, lookupList) => {
+export const formatProjectActivity = (
+  change: ActivityLogEntry,
+  lookupList:
+    LookupDataType["entityList"] | LookupDataType["publicProcessStatusList"]
+) => {
   const entryMap = ProjectActivityLogTableMaps["moped_project"];
   let changeIcon = <span className="material-symbols-outlined">summarize</span>;
 
@@ -22,7 +30,7 @@ export const formatProjectActivity = (change, lookupList) => {
     };
   }
 
-  const getRemovedField = (changedField) => {
+  const getRemovedField = (changedField: string) => {
     // for removed fields use lookup data if available, otherwise use raw field data
     return {
       changeIcon,
@@ -33,7 +41,7 @@ export const formatProjectActivity = (change, lookupList) => {
         },
         {
           text: entryMap.fields[changedField]?.lookup
-            ? lookupList[changeData.old[changedField]]
+            ? lookupList[changeData.old[changedField] as number]
             : changeData.old[changedField],
           style: "boldText",
         },
@@ -104,7 +112,7 @@ export const formatProjectActivity = (change, lookupList) => {
   };
 
   // Helper to determine if a sync field was toggled on or off
-  const wasSyncToggled = (field) => {
+  const wasSyncToggled = (field: string) => {
     const newVal = changeData.new[field];
     const oldVal = changeData.old[field];
     if (newVal === true && oldVal === false) return "enabled";
@@ -210,17 +218,12 @@ export const formatProjectActivity = (change, lookupList) => {
   // need to use a lookup table
   if (entryMap.fields[changedField]?.lookup) {
     // adding new information
-    if (
-      changeData.old === null ||
-      // the entity list used to use 0 as an id for null or empty
-      changeData.old === 0 ||
-      changeData.old[changedField] === 0
-    ) {
+    if (changeData.old === null || changeData.old[changedField] === 0) {
       return {
         changeIcon,
         changeText: [
           {
-            text: `Added ${lookupList[change.description[0].new]} as `,
+            text: `Added ${lookupList[change.description[0].new[changedField] as number]} as `,
             style: null,
           },
           {
@@ -232,7 +235,7 @@ export const formatProjectActivity = (change, lookupList) => {
     }
 
     // if the new field value is null or undefined, its because something was removed
-    if (!lookupList[changeData.new[changedField]]) {
+    if (!lookupList[changeData.new[changedField] as number]) {
       return getRemovedField(changedField);
     }
     // Changing a field, but need to use lookup table to display
@@ -244,7 +247,7 @@ export const formatProjectActivity = (change, lookupList) => {
           style: null,
         },
         {
-          text: lookupList[changeData.new[changedField]],
+          text: lookupList[changeData.new[changedField] as number],
           style: "boldText",
         },
       ],
