@@ -22,9 +22,7 @@ test("create, follow, rename and delete a project", async ({ page }) => {
   const projectId = page.url().match(PROJECT_URL)?.[1];
 
   await test.step("the summary shows what was entered", async () => {
-    await expect(
-      page.getByRole("heading", { name: projectName })
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: projectName })).toBeVisible();
     await expect(
       page.getByRole("heading", { name: secondaryName })
     ).toBeVisible();
@@ -52,10 +50,7 @@ test("create, follow, rename and delete a project", async ({ page }) => {
     await page.getByLabel("Project name").fill(newName);
     await page.getByLabel("Secondary name").fill(newSecondaryName);
     /* The save button has no accessible name, only a "check" icon */
-    await page
-      .getByRole("button")
-      .filter({ hasText: /^check$/ })
-      .click();
+    await page.getByRole("button").filter({ hasText: /^check$/ }).click();
 
     await expect(page.getByRole("heading", { name: newName })).toBeVisible();
     await expect(
@@ -87,9 +82,7 @@ test("create, follow, rename and delete a project", async ({ page }) => {
 
   await test.step("going back shows the deleted project message", async () => {
     await page.goBack();
-    await expect(
-      page.getByText("This project has been deleted.")
-    ).toBeVisible();
+    await expect(page.getByText("This project has been deleted.")).toBeVisible();
   });
 });
 
