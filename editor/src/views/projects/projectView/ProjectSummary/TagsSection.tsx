@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation } from "@apollo/client";
+import type { TagsQueryQuery } from "src/gql/graphql";
+import type { HandleSnackbar } from "src/components/useFeedbackSnackbar";
 
 import {
   Box,
@@ -24,12 +26,23 @@ import {
   ADD_PROJECT_TAGS,
 } from "src/queries/tags";
 
-const TagsSection = ({ projectId, handleSnackbar }) => {
+type ProjectTag = TagsQueryQuery["moped_proj_tags"][number];
+type Tag = TagsQueryQuery["moped_tags"][number];
+
+interface TagsSectionProps {
+  /** The id of the current project being viewed */
+  projectId: number;
+  /** Function to show the feedback snackbar */
+  handleSnackbar: HandleSnackbar;
+}
+
+const TagsSection = ({ projectId, handleSnackbar }: TagsSectionProps) => {
   const [addTagMode, setAddTagMode] = useState(false);
-  const [newTagList, setNewTagList] = useState([]);
+  const [newTagList, setNewTagList] = useState<Tag[]>([]);
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
     useState(false);
-  const [deleteConfirmationId, setDeleteConfirmationId] = useState(null);
+  const [deleteConfirmationId, setDeleteConfirmationId] =
+    useState<ProjectTag | null>(null);
 
   const { loading, error, data, refetch } = useQuery(TAGS_QUERY, {
     variables: { projectId: projectId },
@@ -64,9 +77,9 @@ const TagsSection = ({ projectId, handleSnackbar }) => {
 
   /**
    * Soft deletes a tag from the project
-   * @param {Object} tag -The tag
+   * @param tag - The project tag to delete
    */
-  const handleTagDelete = (tag) =>
+  const handleTagDelete = (tag: ProjectTag) =>
     deleteProjectTag({
       variables: {
         id: tag.id,
@@ -105,7 +118,7 @@ const TagsSection = ({ projectId, handleSnackbar }) => {
       });
   };
 
-  const handleDeleteOpen = (id) => {
+  const handleDeleteOpen = (id: ProjectTag) => {
     setIsDeleteConfirmationOpen(true);
     setDeleteConfirmationId(id);
   };
@@ -145,7 +158,9 @@ const TagsSection = ({ projectId, handleSnackbar }) => {
       >
         <DeleteConfirmationModal
           type="tag"
-          submitDelete={() => handleTagDelete(deleteConfirmationId)}
+          submitDelete={() =>
+            deleteConfirmationId && handleTagDelete(deleteConfirmationId)
+          }
           isDeleteConfirmationOpen={isDeleteConfirmationOpen}
           setIsDeleteConfirmationOpen={setIsDeleteConfirmationOpen}
           mutationPending={mutationPending}
@@ -190,12 +205,12 @@ const TagsSection = ({ projectId, handleSnackbar }) => {
               renderInput={(params) => (
                 <TextField
                   {...params}
-                  error={error}
+                  error={!!error}
                   label="Tag"
                   variant="outlined"
                   slotProps={{
                     ...params.slotProps,
-                    inputLabel: { required: false }
+                    inputLabel: { required: false },
                   }}
                 />
               )}
