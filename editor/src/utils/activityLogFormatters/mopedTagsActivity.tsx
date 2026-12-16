@@ -27,7 +27,7 @@ export const formatTagsActivity = (
     return {
       changeIcon,
       changeText: [
-        { text: "Project tag removed  ", style: null },
+        { text: "Project tag removed ", style: null },
         {
           text: tagList[change.record_data.event.data.new.tag_id as number],
           style: "boldText",
