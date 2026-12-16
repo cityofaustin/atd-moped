@@ -2,7 +2,7 @@ import { createTheme } from "@mui/material";
 import shadows from "./shadows";
 import typography from "./typography";
 
-const baseColors = {
+export const baseColors = {
   black: "#000",
   white: "#fff",
   textPrimary: "#212121",
@@ -19,7 +19,7 @@ export const phaseColors = {
   warning: "#ffb74d",
   success: "#81c784",
   info: "#4fc3f7",
-  error: "#e57373",
+  error: "#a81d1d",
   potentialAndOnHold: "#9e9e9e",
 };
 
