@@ -1,7 +1,16 @@
 import React from "react";
-import { Box } from "@mui/material";
+import { Box, type SxProps, type Theme } from "@mui/material";
 
-function TabPanel(props) {
+interface TabPanelProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** The index of the currently active tab */
+  value: number;
+  /** The index of this tab panel */
+  index: number;
+  /** MUI sx styles */
+  sx?: SxProps<Theme> | null;
+}
+
+function TabPanel(props: TabPanelProps) {
   const { children, value, index, ...other } = props;
 
   return (
