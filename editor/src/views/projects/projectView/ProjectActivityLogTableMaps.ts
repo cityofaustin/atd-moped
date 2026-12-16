@@ -1,10 +1,7 @@
-type FieldType = "text" | "boolean" | "int4" | "timestamptz" | "bpchar";
-
 type FieldConfig = {
   icon?: string;
   label: string;
-  type?: FieldType;
-  lookup?: string; // should be actually one of the table names?
+  lookup?: string;
 };
 
 type TableConfig = {
@@ -108,42 +105,34 @@ export const ProjectActivityLogTableMaps: ActivityLogTableMapType = {
       project_sponsors: {
         icon: "",
         label: "sponsor",
-        type: "text",
       },
       entity_list_id: {
         icon: "",
         label: "list ID",
-        type: "int4",
       },
       date_added: {
         icon: "",
         label: "date added",
-        type: "timestamptz",
       },
       project_id: {
         icon: "",
         label: "ID",
-        type: "int4",
       },
       project_personnel: {
         icon: "",
         label: "personnel",
-        type: "text",
       },
       workgroups: {
         icon: "",
         label: "work groups",
-        type: "int4",
       },
       partners: {
         icon: "",
         label: "partners",
-        type: "text",
       },
       project_groups: {
         icon: "",
         label: "groups",
-        type: "bpchar",
       },
     },
   },
@@ -227,48 +216,39 @@ export const ProjectActivityLogTableMaps: ActivityLogTableMapType = {
       date_added: {
         icon: "",
         label: "date added",
-        type: "timestamptz",
       },
       created_at: {
         icon: "",
         label: "created at",
-        type: "timestamptz",
       },
       added_by: {
         icon: "",
         label: "added by",
-        type: "int4",
       },
       added_by_user_id: {
         icon: "",
         label: "added by user",
-        type: "int4",
       },
       proj_partner_id: {
         icon: "",
         label: "partner ID",
-        type: "int4",
       },
       // deprecated column, but keeping because historical activities depend on it
       partner_name: {
         icon: "",
         label: "name",
-        type: "text",
       },
       entity_id: {
         icon: "",
         label: "entity ID",
-        type: "int4",
       },
       project_id: {
         icon: "",
         label: "project ID",
-        type: "int4",
       },
       is_deleted: {
         icon: "",
         label: "is deleted",
-        type: "boolean",
       },
     },
   },
