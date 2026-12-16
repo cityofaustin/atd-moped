@@ -20,7 +20,7 @@ export const phaseColors = {
   success: "#81c784",
   info: "#4fc3f7",
   error: "#a81d1d",
-  potentialAndOnHold: "#9e9e9e",
+  potentialAndOnHold: "#b0b0b0",
 };
 
 const mapColors = {

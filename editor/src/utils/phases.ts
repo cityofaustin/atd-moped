@@ -6,7 +6,7 @@ import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutli
 import { type SvgIconComponent } from "@mui/icons-material";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 
-import theme, { baseColors, phaseColors as backgroundColors } from "src/theme";
+import theme, { phaseColors as backgroundColors } from "src/theme";
 
 export const defaultIcon = HelpOutlineOutlinedIcon;
 export const defaultLabel = "Unknown";
@@ -15,6 +15,7 @@ export const defaultLabel = "Unknown";
  * Font colors
  */
 const primary = theme.palette.text.primary;
+const white = theme.palette.background.paper;
 
 /**
  * Main style configuration per phase name, containing font `color`, chip `background` color and the icon.
@@ -79,7 +80,7 @@ export const styleMapping: Record<
     icon: RemoveCircleOutlineOutlinedIcon,
   },
   canceled: {
-    color: baseColors.white,
+    color: white,
     background: backgroundColors.error,
     icon: CancelOutlinedIcon,
   },
