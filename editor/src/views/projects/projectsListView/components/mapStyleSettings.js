@@ -1,16 +1,9 @@
 import {
   COLORS,
-  pointsCircleRadiusStops,
   lineOutlineWidthStops,
-} from "../../projectView/ProjectComponents/mapStyleSettings";
-
-export const lineWidthStops = {
-  stops: [
-    // [zoom level, line width]
-    [10, 1.8], // 10% of the lineOutlineWidthStops width
-    [20, 8], // 20% of the lineOutlineWidthStops width
-  ],
-};
+  pointsCircleRadiusStops,
+  projectsListLineWidthStops,
+} from "src/styles/reusableMapStyles";
 
 export const MAP_STYLES = {
   "project-points": {
@@ -30,7 +23,7 @@ export const MAP_STYLES = {
     layerProps: {
       type: "line",
       paint: {
-        "line-width": lineWidthStops,
+        "line-width": projectsListLineWidthStops,
         "line-color": ["get", "color"],
         "line-opacity": 0.9,
       },
@@ -68,7 +61,7 @@ export const MAP_STYLES = {
     layerProps: {
       type: "line",
       paint: {
-        "line-width": lineWidthStops,
+        "line-width": projectsListLineWidthStops,
         "line-color": COLORS.grey,
         "line-opacity": 0.9,
       },

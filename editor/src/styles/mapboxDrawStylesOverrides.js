@@ -1,9 +1,9 @@
 import theme from "src/theme/index";
 import {
   COLORS,
+  componentLineWidthStops,
   pointsCircleRadiusStops,
-  lineWidthStops,
-} from "src/views/projects/projectView/ProjectComponents/mapStyleSettings";
+} from "src/styles/reusableMapStyles";
 
 // Default Mapbox GL Draw styles with overrides from MUI theme
 // See https://github.com/mapbox/mapbox-gl-draw/blob/main/src/lib/theme.js
@@ -89,7 +89,7 @@ const mapboxDrawStylesOverrides = [
     },
     paint: {
       "line-color": COLORS.orange,
-      "line-width": lineWidthStops,
+      "line-width": componentLineWidthStops,
     },
   },
   {
@@ -101,7 +101,7 @@ const mapboxDrawStylesOverrides = [
     },
     paint: {
       "line-color": COLORS.orange,
-      "line-width": lineWidthStops,
+      "line-width": componentLineWidthStops,
     },
   },
   {
