@@ -6,7 +6,7 @@ import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutli
 import { type SvgIconComponent } from "@mui/icons-material";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 
-import theme, { phaseColors as backgroundColors } from "src/theme";
+import theme, { phaseColors } from "src/theme";
 
 export const defaultIcon = HelpOutlineOutlinedIcon;
 export const defaultLabel = "Unknown";
@@ -26,77 +26,77 @@ export const styleMapping: Record<
 > = {
   planned: {
     color: primary,
-    background: backgroundColors.success,
+    background: phaseColors.success,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   preliminary_engineering: {
     color: primary,
-    background: backgroundColors.success,
+    background: phaseColors.success,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   scoping: {
     color: primary,
-    background: backgroundColors.success,
+    background: phaseColors.success,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   preliminary_design: {
     color: primary,
-    background: backgroundColors.success,
+    background: phaseColors.success,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   design: {
     color: primary,
-    background: backgroundColors.success,
+    background: phaseColors.success,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   pre_construction: {
     color: primary,
-    background: backgroundColors.success,
+    background: phaseColors.success,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   bid_award_execution: {
     color: primary,
-    background: backgroundColors.success,
+    background: phaseColors.success,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   construction_ready: {
     color: primary,
-    background: backgroundColors.success,
+    background: phaseColors.success,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   construction: {
     color: primary,
-    background: backgroundColors.warning,
+    background: phaseColors.warning,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   post_construction: {
     color: primary,
-    background: backgroundColors.info,
+    background: phaseColors.info,
     icon: PlayCircleOutlineOutlinedIcon,
   },
   potential: {
     color: primary,
-    background: backgroundColors.potentialAndOnHold,
+    background: phaseColors.potentialAndOnHold,
     icon: RemoveCircleOutlineOutlinedIcon,
   },
   canceled: {
     color: white,
-    background: backgroundColors.error,
+    background: phaseColors.error,
     icon: CancelOutlinedIcon,
   },
   on_hold: {
     color: primary,
-    background: backgroundColors.potentialAndOnHold,
+    background: phaseColors.potentialAndOnHold,
     icon: PauseCircleOutlineOutlinedIcon,
   },
   complete: {
     color: primary,
-    background: backgroundColors.info,
+    background: phaseColors.info,
     icon: CheckCircleOutlineOutlinedIcon,
   },
   default: {
     color: primary,
-    background: backgroundColors.default,
+    background: phaseColors.default,
     icon: defaultIcon,
   },
 };
