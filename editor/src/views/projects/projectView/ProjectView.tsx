@@ -115,15 +115,11 @@ function a11yProps(index: number) {
 }
 
 /**
- * ProjectSummary and ProjectNotes are still JS files whose JSDoc `@param` tags make TS infer
- * incorrect prop types, so they are cast until those components are migrated to TS.
+ * ProjectNotes is still a JS file whose JSDoc `@param` tags make TS infer an incorrect
+ * prop type, so it is cast until the component is migrated to TS (issue #31014).
  */
 const TABS: ProjectTab[] = [
-  {
-    label: "Summary",
-    Component: ProjectSummary as unknown as ProjectTab["Component"],
-    param: "summary",
-  },
+  { label: "Summary", Component: ProjectSummary, param: "summary" },
   { label: "Map", Component: MapView, param: "map" },
   { label: "Timeline", Component: ProjectTimeline, param: "timeline" },
   { label: "Team", Component: ProjectTeam, param: "team" },
