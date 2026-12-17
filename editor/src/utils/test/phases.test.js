@@ -1,4 +1,5 @@
 import { getContrastRatio } from "@mui/material";
+import theme, { phaseChipColors, phaseMapColors } from "src/theme";
 import { styleMapping } from "../phases";
 
 const WCAG_AA_MIN_CONTRAST = 4.5;
