@@ -1,7 +1,7 @@
 import theme from "src/theme/index";
 import {
   COLORS,
-  componentLineWidthStops,
+  projectViewLineWidthStops,
   pointsCircleRadiusStops,
 } from "src/styles/reusableMapStyles";
 
@@ -89,7 +89,7 @@ const mapboxDrawStylesOverrides = [
     },
     paint: {
       "line-color": COLORS.orange,
-      "line-width": componentLineWidthStops,
+      "line-width": projectViewLineWidthStops,
     },
   },
   {
@@ -101,7 +101,7 @@ const mapboxDrawStylesOverrides = [
     },
     paint: {
       "line-color": COLORS.orange,
-      "line-width": componentLineWidthStops,
+      "line-width": projectViewLineWidthStops,
     },
   },
   {

@@ -10,7 +10,7 @@ export const pointsCircleRadiusStops = {
   ],
 };
 
-export const componentLineWidthStops = {
+export const projectViewLineWidthStops = {
   stops: [
     // [zoom level, line width]
     [10, 3.6], // 10% narrower than the lineOutlineWidthStops width (4)
@@ -18,17 +18,17 @@ export const componentLineWidthStops = {
   ],
 };
 
-export const lineOutlineWidthStops = {
-  stops: [
-    [10, 4],
-    [20, 12],
-  ],
-};
-
-export const projectsListLineWidthStops = {
+export const projectListViewLineWidthStops = {
   stops: [
     // [zoom level, line width]
     [10, 1.8],
     [20, 8],
+  ],
+};
+
+export const lineOutlineWidthStops = {
+  stops: [
+    [10, 4],
+    [20, 12],
   ],
 };

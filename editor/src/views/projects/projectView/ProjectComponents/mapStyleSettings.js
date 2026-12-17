@@ -2,7 +2,7 @@ import { MIN_SELECT_FEATURE_ZOOM } from "./mapSettings";
 import {
   COLORS,
   lineOutlineWidthStops,
-  componentLineWidthStops,
+  projectViewLineWidthStops,
   pointsCircleRadiusStops,
 } from "src/styles/reusableMapStyles";
 
@@ -53,7 +53,7 @@ export const MAP_STYLES = {
       _featureIdProp: "CTN_SEGMENT_ID",
       type: "line",
       paint: {
-        "line-width": componentLineWidthStops,
+        "line-width": projectViewLineWidthStops,
         "line-color": [
           "case",
           ["boolean", ["feature-state", "hover"], false],
@@ -89,7 +89,7 @@ export const MAP_STYLES = {
       _featureIdProp: "CTN_SEGMENT_ID",
       type: "line",
       paint: {
-        "line-width": componentLineWidthStops,
+        "line-width": projectViewLineWidthStops,
         "line-color": [
           "case",
           ["boolean", ["feature-state", "hover"], false],
@@ -125,7 +125,7 @@ export const MAP_STYLES = {
       _featureIdProp: "CTN_SEGMENT_ID",
       type: "line",
       paint: {
-        "line-width": componentLineWidthStops,
+        "line-width": projectViewLineWidthStops,
         "line-color": COLORS.mutedGray,
       },
       layout: {
@@ -156,7 +156,7 @@ export const MAP_STYLES = {
       _featureIdProp: "id",
       type: "line",
       paint: {
-        "line-width": componentLineWidthStops,
+        "line-width": projectViewLineWidthStops,
         "line-color": COLORS.orange,
       },
       layout: {
@@ -185,7 +185,7 @@ export const MAP_STYLES = {
       _featureIdProp: "id",
       type: "line",
       paint: {
-        "line-width": componentLineWidthStops,
+        "line-width": projectViewLineWidthStops,
         "line-color": COLORS.orange,
       },
       layout: {
@@ -298,7 +298,7 @@ export const MAP_STYLES = {
       featureIdProp: "id",
       type: "line",
       paint: {
-        "line-width": componentLineWidthStops,
+        "line-width": projectViewLineWidthStops,
         "line-color": COLORS.bluePrimary,
       },
       layout: {
@@ -329,7 +329,7 @@ export const MAP_STYLES = {
       featureIdProp: "id",
       type: "line",
       paint: {
-        "line-width": componentLineWidthStops,
+        "line-width": projectViewLineWidthStops,
         "line-color": COLORS.green,
       },
       layout: {
