@@ -1,8 +1,8 @@
 import theme from "src/theme/index";
 import {
   COLORS,
-  lineWidthStops,
   pointsCircleRadiusStops,
+  lineWidthStops,
 } from "src/styles/reusableMapStyles";
 
 // Default Mapbox GL Draw styles with overrides from MUI theme
