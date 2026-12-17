@@ -96,7 +96,7 @@ function a11yProps(index: number) {
 const getFilesAttached = (
   parentRecord: SavedFundingRow | WorkActivityRecordType,
   filesType: FilesType
-): AttachedFilesType[] => {
+) => {
   if (
     filesType === "work_activity_files" &&
     "work_activity_files" in parentRecord
