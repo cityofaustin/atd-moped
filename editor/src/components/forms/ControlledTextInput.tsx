@@ -59,6 +59,16 @@ export default function ControlledTextInput<T extends FieldValues>({
 }: ControlledTextInputProps<T>) {
   // @ts-expect-error - InputProps was removed from TextFieldProps in MUI v6 but is still passed by legacy callers
   const { InputProps, ...textFieldProps } = inputProps || {};
+  // Merge legacy `InputProps` into `slotProps.input` so callers can use either API;
+  // `slotProps.input` wins on conflicts and may be an object or an ownerState callback
+  const { input: inputSlotProps, ...otherSlotProps } = slotProps ?? {};
+  const mergedSlotProps: TextFieldProps["slotProps"] = {
+    ...otherSlotProps,
+    input:
+      typeof inputSlotProps === "function"
+        ? (ownerState) => ({ ...InputProps, ...inputSlotProps(ownerState) })
+        : { ...InputProps, ...inputSlotProps },
+  };
 
   return (
     <Controller
@@ -70,9 +80,7 @@ export default function ControlledTextInput<T extends FieldValues>({
           {...textFieldProps}
           value={valueHandler(field.value)}
           onChange={(e) => onChangeHandler(e.target.value, field)}
-          slotProps={{
-            input: { ...InputProps },
-          }}
+          slotProps={mergedSlotProps}
         />
       )}
     />
