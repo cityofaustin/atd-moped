@@ -28,7 +28,7 @@ export const phaseChipColors = {
   warning: "#ff9800",
   info: "#118fd3",
   error: "#f44a3e",
-  potentialAndOnHold: "#9e9e9e",
+  potentialAndOnHold: "#b0b0b0",
   default: "#e0e0e0",
 };
 
