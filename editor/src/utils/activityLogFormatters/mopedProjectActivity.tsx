@@ -218,7 +218,13 @@ export const formatProjectActivity = (
   // need to use a lookup table
   if (entryMap.fields[changedField]?.lookup) {
     // adding new information
-    if (changeData.old === null || changeData.old[changedField] === 0) {
+
+    if (
+      changeData.old === null ||
+      // the entity list used to use 0 as an id for null or empty
+      !changeData.old ||
+      changeData.old[changedField] === 0
+    ) {
       return {
         changeIcon,
         changeText: [
