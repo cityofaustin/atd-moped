@@ -1,8 +1,8 @@
 import {
   COLORS,
   pointsCircleRadiusStops,
-  projectViewLineOutlineWidthStops,
-  projectListViewLineWidthStops,
+  lineOutlineWidthStops,
+  lineWidthStops,
 } from "src/styles/reusableMapStyles";
 
 export const MAP_STYLES = {
@@ -23,7 +23,7 @@ export const MAP_STYLES = {
     layerProps: {
       type: "line",
       paint: {
-        "line-width": projectListViewLineWidthStops,
+        "line-width": lineWidthStops,
         "line-color": ["get", "color"],
         "line-opacity": 0.9,
       },
@@ -36,7 +36,7 @@ export const MAP_STYLES = {
     layerProps: {
       type: "line",
       paint: {
-        "line-width": projectViewLineOutlineWidthStops,
+        "line-width": lineOutlineWidthStops,
         "line-color": COLORS.black,
       },
       layout: {
@@ -61,7 +61,7 @@ export const MAP_STYLES = {
     layerProps: {
       type: "line",
       paint: {
-        "line-width": projectListViewLineWidthStops,
+        "line-width": lineWidthStops,
         "line-color": COLORS.grey,
         "line-opacity": 0.9,
       },

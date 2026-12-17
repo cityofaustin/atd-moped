@@ -2,8 +2,8 @@ import { MIN_SELECT_FEATURE_ZOOM } from "./mapSettings";
 import {
   COLORS,
   pointsCircleRadiusStops,
-  projectViewLineOutlineWidthStops,
-  projectViewLineWidthStops,
+  lineOutlineWidthStops,
+  lineWidthStops,
 } from "src/styles/reusableMapStyles";
 
 export const MAPBOX_PADDING_PIXELS = 10;
@@ -22,7 +22,7 @@ export const MAP_STYLES = {
       id: "component-lines-outline",
       type: "line",
       paint: {
-        "line-width": projectViewLineOutlineWidthStops,
+        "line-width": lineOutlineWidthStops,
         "line-color": COLORS.black,
       },
       layout: {
@@ -53,7 +53,7 @@ export const MAP_STYLES = {
       _featureIdProp: "CTN_SEGMENT_ID",
       type: "line",
       paint: {
-        "line-width": projectViewLineWidthStops,
+        "line-width": lineWidthStops,
         "line-color": [
           "case",
           ["boolean", ["feature-state", "hover"], false],
@@ -89,7 +89,7 @@ export const MAP_STYLES = {
       _featureIdProp: "CTN_SEGMENT_ID",
       type: "line",
       paint: {
-        "line-width": projectViewLineWidthStops,
+        "line-width": lineWidthStops,
         "line-color": [
           "case",
           ["boolean", ["feature-state", "hover"], false],
@@ -125,7 +125,7 @@ export const MAP_STYLES = {
       _featureIdProp: "CTN_SEGMENT_ID",
       type: "line",
       paint: {
-        "line-width": projectViewLineWidthStops,
+        "line-width": lineWidthStops,
         "line-color": COLORS.mutedGray,
       },
       layout: {
@@ -156,7 +156,7 @@ export const MAP_STYLES = {
       _featureIdProp: "id",
       type: "line",
       paint: {
-        "line-width": projectViewLineWidthStops,
+        "line-width": lineWidthStops,
         "line-color": COLORS.orange,
       },
       layout: {
@@ -185,7 +185,7 @@ export const MAP_STYLES = {
       _featureIdProp: "id",
       type: "line",
       paint: {
-        "line-width": projectViewLineWidthStops,
+        "line-width": lineWidthStops,
         "line-color": COLORS.orange,
       },
       layout: {
@@ -298,7 +298,7 @@ export const MAP_STYLES = {
       featureIdProp: "id",
       type: "line",
       paint: {
-        "line-width": projectViewLineWidthStops,
+        "line-width": lineWidthStops,
         "line-color": COLORS.bluePrimary,
       },
       layout: {
@@ -329,7 +329,7 @@ export const MAP_STYLES = {
       featureIdProp: "id",
       type: "line",
       paint: {
-        "line-width": projectViewLineWidthStops,
+        "line-width": lineWidthStops,
         "line-color": COLORS.green,
       },
       layout: {
