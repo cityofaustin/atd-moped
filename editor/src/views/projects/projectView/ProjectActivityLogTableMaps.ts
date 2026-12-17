@@ -620,6 +620,7 @@ const activityLogTableMaps = {
   },
 } satisfies Record<string, TableConfig>;
 
+// derive the union of table names from the map itself, so the type can't drift from the data.
 type ActivityLogTableName = keyof typeof activityLogTableMaps;
 
 export const ProjectActivityLogTableMaps: Record<ActivityLogTableName, TableConfig> = activityLogTableMaps;
