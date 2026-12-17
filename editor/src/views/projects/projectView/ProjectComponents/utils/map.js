@@ -134,10 +134,47 @@ export const zoomMapToFeatureCollection = (
 };
 
 /**
+ * Stable key for the geographic extent of a feature collection.
+ * Identical geometries produce the same key even when the collection object is new.
+ * @param {Object} featureCollection - GeoJSON feature collection
+ * @returns {string|null}
+ */
+export const getFeatureCollectionExtentKey = (featureCollection) => {
+  if (!featureCollection?.features?.length) return null;
+  return bbox(featureCollection).join(",");
+};
+
+/**
+ * Decide whether the map should fit to the component extent.
+ * Fit on the first load. Fit again only when the caller asked to follow
+ * component updates and those updates move the extent. A new collection
+ * object with the same geometries (for example after a basemap change)
+ * does not move the camera.
+ * @param {Object} options
+ * @param {boolean} options.hasMap - map instance is ready
+ * @param {boolean} options.hasFeatures - collection has at least one feature
+ * @param {boolean} options.hasZoomedInitially - map has already fit once
+ * @param {boolean} options.refreshOnComponentsUpdate - follow later extent changes
+ * @param {boolean} options.extentChanged - extent key differs from the last fit
+ * @returns {boolean}
+ */
+export const shouldZoomToExistingComponents = ({
+  hasMap,
+  hasFeatures,
+  hasZoomedInitially,
+  refreshOnComponentsUpdate,
+  extentChanged,
+}) => {
+  if (!hasFeatures || !hasMap) return false;
+  if (!hasZoomedInitially) return true;
+  return refreshOnComponentsUpdate && extentChanged;
+};
+
+/**
  * Use Mapbox fitBounds to zoom to existing project components feature collection
  * @param {Object} mapRef - React ref that stores the Mapbox map instance (mapRef.current)
  * @param {Object} featureCollection - feature collection of project components
- * @param {boolean} refreshOnComponentsUpdate - if true, zoom to components on every update
+ * @param {boolean} refreshOnComponentsUpdate - if true, zoom again when the component extent changes
  */
 export const useZoomToExistingComponents = (
   mapRef,
@@ -145,14 +182,23 @@ export const useZoomToExistingComponents = (
   refreshOnComponentsUpdate = false
 ) => {
   const hasMapZoomedInitially = useRef(false);
+  const previousExtentKey = useRef(null);
 
   useEffect(() => {
-    if (
-      !(featureCollection.features.length > 0) ||
-      hasMapZoomedInitially.current
-    )
-      return;
-    if (!mapRef?.current) return;
+    // Components map fits once. Skip extent work on later renders.
+    if (hasMapZoomedInitially.current && !refreshOnComponentsUpdate) return;
+
+    const extentKey = getFeatureCollectionExtentKey(featureCollection);
+    const extentChanged = previousExtentKey.current !== extentKey;
+    const shouldZoom = shouldZoomToExistingComponents({
+      hasMap: Boolean(mapRef?.current),
+      hasFeatures: featureCollection.features.length > 0,
+      hasZoomedInitially: hasMapZoomedInitially.current,
+      refreshOnComponentsUpdate,
+      extentChanged,
+    });
+
+    if (!shouldZoom) return;
 
     zoomMapToFeatureCollection(
       mapRef,
@@ -160,9 +206,8 @@ export const useZoomToExistingComponents = (
       fitBoundsOptions.zoomToExtent
     );
 
-    if (!refreshOnComponentsUpdate) {
-      hasMapZoomedInitially.current = true;
-    }
+    previousExtentKey.current = extentKey;
+    hasMapZoomedInitially.current = true;
   }, [featureCollection, mapRef, refreshOnComponentsUpdate]);
 };
 
