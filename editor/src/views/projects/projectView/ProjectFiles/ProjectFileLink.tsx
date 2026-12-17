@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
@@ -15,7 +14,7 @@ interface ProjectFileLinkProps {
   /** Valid URL: external link or Network path: monospace text block */
   fileUrl: string | null;
   /** Name of the file */
-  fileName: string;
+  fileName: string | null;
   /** Whether to display a condensed version of the file link */
   condensed?: boolean;
   /** Whether to show the network path style for valid URLs that are not http/https */
