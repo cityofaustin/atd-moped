@@ -14,6 +14,7 @@ import ProjectView from "src/views/projects/projectView/ProjectView";
 import ProjectsListView from "./views/projects/projectsListView/ProjectsListView";
 import DeviasStyleView from "./views/dev/DeviasStyleView/DeviasStyleView";
 import LookupsView from "./views/dev/LookupsView";
+import PhaseColorsView from "./views/dev/PhaseColorsView/PhaseColorsView";
 import DashboardView from "./views/dashboard/DashboardView";
 
 export const routes = [
@@ -73,6 +74,11 @@ export const routes = [
         path: "dev/styles",
         action: "style:visit",
         element: <DeviasStyleView />,
+      },
+      {
+        path: "dev/phase-colors",
+        action: "style:visit",
+        element: <PhaseColorsView />,
       },
       {
         path: "data-dictionary",
