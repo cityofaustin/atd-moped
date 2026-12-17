@@ -1,5 +1,3 @@
-
-
 export const ProjectActivityLogTableMaps = {
   moped_project: {
     label: "Project",
