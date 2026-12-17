@@ -1,8 +1,8 @@
 import {
   COLORS,
-  lineOutlineWidthStops,
   pointsCircleRadiusStops,
   projectListViewLineWidthStops,
+  projectViewLineWidthStops as lineOutlineWidthStops,
 } from "src/styles/reusableMapStyles";
 
 export const MAP_STYLES = {
