@@ -25,7 +25,7 @@ registerPlugin(
 interface FileUploadProps {
   /** Maximum number of files. Defaults to 1. */
   limit?: number;
-  projectId?: string;
+  projectId?: string | number;
   sizeLimit?: string;
   onFileAdded?: (
     error: FilePondErrorDescription | null,

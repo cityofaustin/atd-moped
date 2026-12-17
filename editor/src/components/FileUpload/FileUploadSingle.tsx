@@ -148,7 +148,7 @@ const FileUploadSingle = ({
           <FileUpload
             limit={1}
             sizeLimit={"1024MB"}
-            projectId={String(projectId)}
+            projectId={projectId}
             onFileProcessed={handleOnFileProcessed}
             onFileAdded={handleOnFileAdded}
           />
