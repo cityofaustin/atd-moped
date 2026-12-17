@@ -1,8 +1,9 @@
 import { MIN_SELECT_FEATURE_ZOOM } from "./mapSettings";
 import {
   COLORS,
-  projectViewLineWidthStops,
   pointsCircleRadiusStops,
+  lineOutlineWidthStops,
+  projectViewLineWidthStops,
 } from "src/styles/reusableMapStyles";
 
 export const MAPBOX_PADDING_PIXELS = 10;
@@ -21,7 +22,7 @@ export const MAP_STYLES = {
       id: "component-lines-outline",
       type: "line",
       paint: {
-        "line-width": projectViewLineWidthStops,
+        "line-width": lineOutlineWidthStops,
         "line-color": COLORS.black,
       },
       layout: {

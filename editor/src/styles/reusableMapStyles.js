@@ -10,6 +10,14 @@ export const pointsCircleRadiusStops = {
   ],
 };
 
+export const lineOutlineWidthStops = {
+  stops: [
+    // [zoom level, line width]
+    [10, 2],
+    [20, 12],
+  ],
+};
+
 export const projectViewLineWidthStops = {
   stops: [
     // [zoom level, line width]
