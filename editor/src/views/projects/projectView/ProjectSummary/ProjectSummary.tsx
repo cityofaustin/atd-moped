@@ -1,5 +1,11 @@
 import React from "react";
-import { useParams } from "react-router";
+import type {
+  ApolloError,
+  ApolloQueryResult,
+  DocumentNode,
+} from "@apollo/client";
+import type { ProjectSummaryQuery } from "src/gql/graphql";
+import type { HandleSnackbar } from "src/components/useFeedbackSnackbar";
 
 import ProjectSummaryMap from "src/views/projects/projectView/ProjectSummary/ProjectSummaryMap";
 import ProjectSummaryStatusUpdate from "src/views/projects/projectView/ProjectSummary/ProjectSummaryStatusUpdate";
@@ -31,25 +37,35 @@ import {
   PROJECT_UPDATE_PUBLIC_PROCESS,
 } from "src/queries/project";
 
+interface ProjectSummaryProps {
+  /** True if the project summary query is loading */
+  loading: boolean;
+  /** Error from the project summary query, if any */
+  error?: ApolloError;
+  /** The id of the current project being viewed */
+  projectId: number;
+  /** The project summary query data */
+  data: ProjectSummaryQuery;
+  /** Function to refetch the project summary data */
+  refetch: () => Promise<ApolloQueryResult<ProjectSummaryQuery>>;
+  /** The most recent project list view query, refetched after updates */
+  listViewQuery: DocumentNode | null | undefined;
+  /** Function to show the feedback snackbar */
+  handleSnackbar: HandleSnackbar;
+}
+
 /**
  * Project Summary Component
- * @param {boolean} loading - True if it is loading
- * @param {Object} error - Error content if provided
- * @param {Object} data - The query data
- * @param {function} refetch - A function to reload the data
- * @return {JSX.Element}
- * @constructor
  */
 const ProjectSummary = ({
   loading,
   error,
+  projectId,
   data,
   refetch,
   listViewQuery,
   handleSnackbar,
-}) => {
-  const { projectId } = useParams();
-
+}: ProjectSummaryProps) => {
   /* Not all child components have components and geography data */
   const childProjectGeography = data?.childProjects
     .filter((project) => project.project_geography.length > 0)
@@ -73,6 +89,7 @@ const ProjectSummary = ({
                 Overview
               </Typography>
               <Grid container spacing={0}>
+                {/* @ts-expect-error - Typing this component is captured in issue #31037 */}
                 <ProjectSummaryProjectDescription
                   projectId={projectId}
                   data={data}
@@ -81,6 +98,7 @@ const ProjectSummary = ({
                   listViewQuery={listViewQuery}
                 />
                 {/* Status Update Component */}
+                {/* @ts-expect-error - Typing this component is captured in issue #31036 */}
                 <ProjectSummaryStatusUpdate
                   projectId={projectId}
                   data={data}
@@ -88,6 +106,7 @@ const ProjectSummary = ({
                   handleSnackbar={handleSnackbar}
                 />
                 <Grid size={12}>
+                  {/* @ts-expect-error - Typing this component is captured in issue #31037 */}
                   <ProjectSummaryAutocomplete
                     field="Lead"
                     idColumn={"entity_id"}
@@ -104,6 +123,7 @@ const ProjectSummary = ({
                   />
                 </Grid>
                 <Grid size={12}>
+                  {/* @ts-expect-error - Typing this component is captured in issue #31037 */}
                   <ProjectSummaryAutocomplete
                     field="Sponsor"
                     idColumn={"entity_id"}
@@ -120,6 +140,7 @@ const ProjectSummary = ({
                   />
                 </Grid>
                 <Grid size={12}>
+                  {/* @ts-expect-error - Typing this component is captured in issue #31037 */}
                   <ProjectSummaryProjectPartners
                     projectId={projectId}
                     loading={loading}
@@ -130,6 +151,7 @@ const ProjectSummary = ({
                   />
                 </Grid>
                 <Grid size={12}>
+                  {/* @ts-expect-error - Typing this component is captured in issue #31037 */}
                   <ProjectSummaryAutocomplete
                     field="Public process"
                     idColumn={"id"}
@@ -148,6 +170,7 @@ const ProjectSummary = ({
                   />
                 </Grid>
                 <Grid size={12}>
+                  {/* @ts-expect-error - Typing this component is captured in issue #31037 */}
                   <ProjectSummaryProjectWebsite
                     projectId={projectId}
                     loading={loading}
@@ -157,6 +180,7 @@ const ProjectSummary = ({
                   />
                 </Grid>
                 <Grid size={12}>
+                  {/* @ts-expect-error - Typing this component is captured in issue #31037 */}
                   <ProjectSummaryInterimID
                     projectId={projectId}
                     loading={loading}
@@ -183,6 +207,7 @@ const ProjectSummary = ({
                   />
                 </Grid>
                 <Grid size={12}>
+                  {/* @ts-expect-error - Typing this component is captured in issue #31036 */}
                   <ProjectSummaryWorkOrders
                     project={data?.moped_project?.[0]}
                   />
@@ -209,6 +234,7 @@ const ProjectSummary = ({
                       <ProjectSummaryMap data={data} />
                     </Grid>
                     <Grid size={12}>
+                      {/* @ts-expect-error - Typing this component is captured in issue #31036 */}
                       <ProjectSummaryCouncilDistricts
                         projectGeography={data.project_geography}
                         childProjectGeography={childProjectGeography}
@@ -233,6 +259,7 @@ const ProjectSummary = ({
                 {/* The `&:last-child` is used to remove the padding from the bottom of the Table making it flush with the card layout */}
                 <CardContent sx={{ "&:last-child": { p: 0 } }}>
                   <SubprojectsTable
+                    // @ts-expect-error - Typing this component is captured in issue #31021
                     projectId={projectId}
                     refetchSummaryData={refetch}
                     handleSnackbar={handleSnackbar}
