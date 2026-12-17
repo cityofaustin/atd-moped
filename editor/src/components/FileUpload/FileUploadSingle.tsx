@@ -136,7 +136,7 @@ const FileUploadSingle = ({
         {externalFile ? (
           <TextField
             autoFocus
-            id="file-name-input"
+            id="file-link-input"
             multiline={false}
             label={"Link"}
             value={undefined}
