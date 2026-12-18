@@ -18,6 +18,11 @@ const filterByName = async (page: Page, name: string) => {
   await openAdvancedSearch(page);
   await fillFilter(page, 0, "Full name", "contains", name);
   await applyFilters(page);
+  // A new project is already at the top of the unfiltered list (sorted by
+  // updated_at), so its row being visible doesn't mean the filter applied.
+  // Wait for the URL: row links copy location.search into the state that
+  // drives the project page's "Filtered projects" breadcrumb.
+  await expect(page).toHaveURL(/[?&]filters=/);
   await expect(projectRow(page, name).first()).toBeVisible();
 };
 
