@@ -4,11 +4,11 @@ export type WorkActivityFileConnectionData = {
   addFileConnection: {
     files_project_work_activities: {
       data: {
-        entity_id: string;
+        entity_id: number;
       };
     };
   };
-  entityId: string;
+  entityId: number;
 };
 
 export type WorkActivityRecordType =
@@ -17,7 +17,7 @@ export type WorkActivityRecordType =
 export const createWorkActivityFileConnectionData = (
   workActivityRecord: WorkActivityRecordType
 ): WorkActivityFileConnectionData => {
-  const entityId = String(workActivityRecord?.id);
+  const entityId = workActivityRecord.id;
   const addFileConnection = {
     files_project_work_activities: {
       data: {
