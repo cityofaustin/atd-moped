@@ -35,7 +35,9 @@ export const phaseChipColors = {
 const mapColors = {
   black: baseColors.black,
   white: baseColors.white,
-  grey: phaseMapColors.default,
+  // Muted (unselected) features on the project list map. Kept separate from
+  // phaseMapColors.default so changing the Unknown phase color doesn't change it.
+  grey: "#e0e0e0",
   mutedGray: "#a6a2a2",
   pinkBright: "#fc0885",
   pinkLight: "#fc74ba",
