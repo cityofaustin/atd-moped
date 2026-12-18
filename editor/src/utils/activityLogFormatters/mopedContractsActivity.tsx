@@ -1,8 +1,9 @@
 import AssignmentIndIconOutlined from "@mui/icons-material/AssignmentIndOutlined";
 import { ProjectActivityLogTableMaps } from "../../views/projects/projectView/ProjectActivityLogTableMaps";
 import isEqual from "lodash.isequal";
+import { type ActivityLogEntry } from "src/utils/activityLogHelpers";
 
-export const formatContractsActivity = (change) => {
+export const formatContractsActivity = (change: ActivityLogEntry) => {
   const entryMap = ProjectActivityLogTableMaps["moped_proj_work_activity"];
 
   const changeIcon = <AssignmentIndIconOutlined />;
@@ -44,7 +45,7 @@ export const formatContractsActivity = (change) => {
   const newRecord = change.record_data.event.data.new;
   const oldRecord = change.record_data.event.data.old;
 
-  const changes = [];
+  const changes: string[] = [];
   const fieldsToSkip = ["updated_at", "updated_by_user_id"];
 
   // loop through fields to check for differences, push label onto changes Array

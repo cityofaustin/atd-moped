@@ -1,7 +1,14 @@
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
 import { ProjectActivityLogTableMaps } from "src/views/projects/projectView/ProjectActivityLogTableMaps";
+import {
+  type ActivityLogEntry,
+  type LookupDataType,
+} from "src/utils/activityLogHelpers";
 
-export const formatMilestonesActivity = (change, milestoneList) => {
+export const formatMilestonesActivity = (
+  change: ActivityLogEntry,
+  milestoneList: LookupDataType["milestoneList"]
+) => {
   const entryMap = ProjectActivityLogTableMaps["moped_proj_milestones"];
 
   const changeIcon = <EventNoteOutlinedIcon />;
@@ -14,7 +21,9 @@ export const formatMilestonesActivity = (change, milestoneList) => {
       changeText: [
         { text: "Added ", style: null },
         {
-          text: milestoneList[change.record_data.event.data.new.milestone_id],
+          text: milestoneList[
+            change.record_data.event.data.new.milestone_id as number
+          ],
           style: "boldText",
         },
         { text: " as a new milestone", style: null },
@@ -32,7 +41,9 @@ export const formatMilestonesActivity = (change, milestoneList) => {
       changeText: [
         { text: "Removed the milestone ", style: null },
         {
-          text: milestoneList[change.record_data.event.data.new.milestone_id],
+          text: milestoneList[
+            change.record_data.event.data.new.milestone_id as number
+          ],
           style: "boldText",
         },
       ],
@@ -44,7 +55,7 @@ export const formatMilestonesActivity = (change, milestoneList) => {
   const newRecord = change.record_data.event.data.new;
   const oldRecord = change.record_data.event.data.old;
 
-  const changes = [];
+  const changes: string[] = [];
 
   // loop through fields to check for differences, push label onto changes Array
   Object.keys(newRecord).forEach((field) => {
@@ -62,7 +73,9 @@ export const formatMilestonesActivity = (change, milestoneList) => {
     changeText: [
       { text: "Edited the milestone ", style: null },
       {
-        text: milestoneList[change.record_data.event.data.new.milestone_id],
+        text: milestoneList[
+          change.record_data.event.data.new.milestone_id as number
+        ],
         style: "boldText",
       },
       { text: " by updating the ", style: null },
