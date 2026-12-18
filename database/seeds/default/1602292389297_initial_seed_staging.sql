@@ -281,7 +281,7 @@ SELECT pg_catalog.setval('public.moped_proj_fund_source_proj_fund_source_id_seq'
 -- Name: moped_proj_milestones_project_milestone_id_seq; Type: SEQUENCE SET; Schema: public; Owner: moped
 --
 
-SELECT pg_catalog.setval('public.moped_proj_milestones_project_milestone_id_seq', 19, true);
+SELECT pg_catalog.setval('public.moped_proj_milestones_project_milestone_id_seq', 20, true);
 
 
 --
