@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
@@ -11,11 +10,11 @@ import { getCognitoSession } from "src/auth/session";
 
 interface ProjectFileLinkProps {
   /** S3 upload: clickable link that triggers a download */
-  fileKey: string;
+  fileKey: string | null;
   /** Valid URL: external link or Network path: monospace text block */
-  fileUrl: string;
+  fileUrl: string | null;
   /** Name of the file */
-  fileName: string;
+  fileName: string | null;
   /** Whether to display a condensed version of the file link */
   condensed?: boolean;
   /** Whether to show the network path style for valid URLs that are not http/https */
@@ -31,7 +30,7 @@ const ProjectFileLink = ({
   fileName,
   condensed = false,
   showNetworkPathStyles = true,
-}:ProjectFileLinkProps) => {
+}: ProjectFileLinkProps) => {
   /* Download file */
   if (fileKey) {
     const displayName = cleanUpFileKey(fileKey);
@@ -55,7 +54,7 @@ const ProjectFileLink = ({
   }
 
   /* Show url to file */
-  if (isValidUrl(fileUrl)) {
+  if (fileUrl && isValidUrl(fileUrl)) {
     return (
       <ExternalLink
         linkProps={{
@@ -106,12 +105,12 @@ const ProjectFileLink = ({
               }
             : { display: "block", wordWrap: "break-word" }),
         }}
-        title={fileUrl}
+        title={fileUrl ?? ""}
       >
         {fileName}
       </Typography>
       <CopyTextButton
-        textToCopy={fileUrl}
+        textToCopy={fileUrl ?? ""}
         copyButtonText="Copy network location"
         iconButtonProps={{ size: "small" }}
         iconProps={{ fontSize: "small" }}
