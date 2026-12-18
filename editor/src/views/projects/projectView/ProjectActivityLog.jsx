@@ -232,7 +232,7 @@ const ProjectActivityLog = () => {
                 const { changeIcon, changeText } = formatActivityLogEntry(
                   change,
                   lookupData,
-                  projectId
+                  Number(projectId)
                 );
                 // allows log formatters to return a `null` changeText, causing the
                 // event to not be rendered at all

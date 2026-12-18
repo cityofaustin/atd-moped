@@ -1,12 +1,20 @@
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
-import { ProjectActivityLogTableMaps } from "../../views/projects/projectView/ProjectActivityLogTableMaps";
+import { ProjectActivityLogTableMaps } from "src/views/projects/projectView/ProjectActivityLogTableMaps";
+import {
+  type ActivityLogEntry,
+  type LookupDataType,
+} from "src/utils/activityLogHelpers";
 
-export const formatPhasesActivity = (change, phaseList, subphaseList) => {
+export const formatPhasesActivity = (
+  change: ActivityLogEntry,
+  phaseList: LookupDataType["phaseList"],
+  subphaseList: LookupDataType["subphaseList"]
+) => {
   const entryMap = ProjectActivityLogTableMaps["moped_proj_phases"];
 
   const changeIcon = <EventNoteOutlinedIcon />;
-  const phase = phaseList[change.record_data.event.data.new.phase_id];
-  const subphase = subphaseList[change.record_data.event.data.new.subphase_id];
+  const phase = phaseList[change.record_data.event.data.new.phase_id as number];
+  const subphase = subphaseList[change.record_data.event.data.new.subphase_id as number];
   const phaseText = {
     text: phase,
     style: "boldText",
@@ -35,7 +43,7 @@ export const formatPhasesActivity = (change, phaseList, subphaseList) => {
   const newRecord = change.record_data.event.data.new;
   const oldRecord = change.record_data.event.data.old;
 
-  const changes = [];
+  const changes:string[] = [];
 
   // if the record has been deleted that supersedes any other changes
   if (newRecord?.["is_deleted"] === true) {

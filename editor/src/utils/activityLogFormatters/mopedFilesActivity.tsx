@@ -1,5 +1,6 @@
 import AttachFileOutlined from "@mui/icons-material/AttachFileOutlined";
-import { ProjectActivityLogTableMaps } from "../../views/projects/projectView/ProjectActivityLogTableMaps";
+import { ProjectActivityLogTableMaps } from "src/views/projects/projectView/ProjectActivityLogTableMaps";
+import { type ActivityLogEntry } from "src/utils/activityLogHelpers";
 
 /** Fields which do not need to be rendered in the activity log */
 const CHANGE_FIELDS_TO_IGNORE = [
@@ -9,7 +10,7 @@ const CHANGE_FIELDS_TO_IGNORE = [
   "updated_at",
 ];
 
-export const formatFilesActivity = (change) => {
+export const formatFilesActivity = (change: ActivityLogEntry) => {
   const entryMap = ProjectActivityLogTableMaps["moped_project_files"];
 
   const changeIcon = <AttachFileOutlined />;
@@ -51,7 +52,7 @@ export const formatFilesActivity = (change) => {
   const newRecord = change.record_data.event.data.new;
   const oldRecord = change.record_data.event.data.old;
 
-  const changes = [];
+  const changes:string[] = [];
 
   // loop through fields to check for differences, push label onto changes Array
   Object.keys(newRecord).forEach((field) => {
