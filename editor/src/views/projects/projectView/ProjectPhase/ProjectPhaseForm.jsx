@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation } from "@apollo/client";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import CheckCircle from "@mui/icons-material/CheckCircle";
@@ -54,7 +54,6 @@ const ProjectPhaseForm = ({
   const {
     handleSubmit,
     control,
-    watch,
     setValue,
     formState: { isDirty, isValid, errors: formErrors },
   } = useForm({
@@ -63,10 +62,16 @@ const ProjectPhaseForm = ({
     mode: "onChange",
   });
 
-  const subphases = useSubphases(watch("phase_id"), phases);
+  const phaseId = useWatch({ control, name: "phase_id" });
+  const [phase_start, phase_end] = useWatch({
+    control,
+    name: ["phase_start", "phase_end"],
+  });
+
+  const subphases = useSubphases(phaseId, phases);
 
   useResetDependentFieldOnParentFieldChange({
-    parentValue: watch("phase_id"),
+    parentValue: phaseId,
     dependentFieldName: "subphase_id",
     valueToSet: null,
     setValue,
@@ -78,7 +83,6 @@ const ProjectPhaseForm = ({
       : UPDATE_PROJECT_PHASE_AND_ADD_STATUS_UPDATE
   );
 
-  const [phase_start, phase_end] = watch(["phase_start", "phase_end"]);
 
   const onSubmit = (data) => {
     const { status_update, ...phaseData } = data;
