@@ -1,0 +1,5 @@
+geopandas
+openpyxl
+pandas
+requests
+shapely>=2.0
