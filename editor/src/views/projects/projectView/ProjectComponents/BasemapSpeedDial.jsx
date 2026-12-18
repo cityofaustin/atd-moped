@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Icon, Typography, SpeedDial, SpeedDialAction } from "@mui/material";
+import { COLORS } from "src/styles/reusableMapStyles";
 import {
   MAPBOX_PADDING_PIXELS,
   MAPBOX_CONTROL_BUTTON_WIDTH,
-  COLORS,
 } from "./mapStyleSettings";
 
 // Reusable sx style objects
