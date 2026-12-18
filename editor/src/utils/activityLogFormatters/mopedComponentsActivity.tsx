@@ -76,7 +76,7 @@ export const formatComponentsActivity = (
   }
 
   if (change.description[0].fields.includes("project_id")) {
-    if (change.record_data.event.data.old.project_id === projectId) {
+    if (change.record_data.event.data.old?.project_id === projectId) {
       // a component was moved from this project to another project
       return {
         changeIcon,
@@ -91,13 +91,16 @@ export const formatComponentsActivity = (
       };
     } else {
       // a component was moved here from another project
+      const prevProjectNumber = change.record_data.event.data.old
+        ? change.record_data.event.data.old.project_id
+        : "unknown";
       return {
         changeIcon,
         changeText: [
           { text: "Added component ", style: null },
           componentText,
           {
-            text: ` from project #${change.record_data.event.data.old.project_id}`,
+            text: ` from project #${prevProjectNumber}`,
             style: null,
           },
         ],

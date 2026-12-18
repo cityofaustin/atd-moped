@@ -9,10 +9,7 @@ type TableConfig = {
   fields: Record<string, FieldConfig>;
 };
 
-type ActivityLogTableMapType = Record<string, TableConfig>;
-
-
-export const ProjectActivityLogTableMaps: ActivityLogTableMapType = {
+const activityLogTableMaps = {
   moped_project: {
     label: "Project",
     fields: {
@@ -621,4 +618,9 @@ export const ProjectActivityLogTableMaps: ActivityLogTableMapType = {
       },
     },
   },
-};
+} satisfies Record<string, TableConfig>;
+
+// derive the union of table names from the map itself, so the type can't drift from the data.
+type ActivityLogTableName = keyof typeof activityLogTableMaps;
+
+export const ProjectActivityLogTableMaps: Record<ActivityLogTableName, TableConfig> = activityLogTableMaps;

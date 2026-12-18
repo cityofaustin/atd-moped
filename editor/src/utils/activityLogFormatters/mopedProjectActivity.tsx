@@ -32,6 +32,10 @@ export const formatProjectActivity = (
 
   const getRemovedField = (changedField: string) => {
     // for removed fields use lookup data if available, otherwise use raw field data
+    const removedFieldName =
+      changeData.old && changeData.old[changedField]
+        ? changeData.old[changedField]
+        : "unknown";
     return {
       changeIcon,
       changeText: [
@@ -40,9 +44,10 @@ export const formatProjectActivity = (
           style: null,
         },
         {
-          text: entryMap.fields[changedField]?.lookup
-            ? lookupList[changeData.old[changedField] as number]
-            : changeData.old[changedField],
+          text:
+            entryMap.fields[changedField]?.lookup && changeData.old
+              ? lookupList[changeData.old[changedField] as number]
+              : removedFieldName,
           style: "boldText",
         },
       ],
@@ -98,7 +103,7 @@ export const formatProjectActivity = (
   const hasEcaprisIdChange = changedFields.includes("ecapris_subproject_id");
 
   // Extract eCAPRIS-related values
-  const oldEcaprisId = changeData.old.ecapris_subproject_id;
+  const oldEcaprisId = changeData.old?.ecapris_subproject_id;
   const newEcaprisId = changeData.new.ecapris_subproject_id;
   const statusSyncEnabled = changeData.new.should_sync_ecapris_statuses;
   const fundingSyncEnabled = changeData.new.should_sync_ecapris_funding;
@@ -114,7 +119,7 @@ export const formatProjectActivity = (
   // Helper to determine if a sync field was toggled on or off
   const wasSyncToggled = (field: string) => {
     const newVal = changeData.new[field];
-    const oldVal = changeData.old[field];
+    const oldVal = changeData.old ? changeData.old[field] : false;
     if (newVal === true && oldVal === false) return "enabled";
     if (newVal === false && oldVal === true) return "disabled";
     return null;
@@ -218,7 +223,13 @@ export const formatProjectActivity = (
   // need to use a lookup table
   if (entryMap.fields[changedField]?.lookup) {
     // adding new information
-    if (changeData.old === null || changeData.old[changedField] === 0) {
+
+    if (
+      changeData.old === null ||
+      // the entity list used to use 0 as an id for null or empty
+      !changeData.old ||
+      changeData.old[changedField] === 0
+    ) {
       return {
         changeIcon,
         changeText: [

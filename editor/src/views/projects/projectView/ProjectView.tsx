@@ -1,5 +1,11 @@
 import React, { useState, useCallback, useContext, useMemo } from "react";
-import { useMutation, useQuery } from "@apollo/client";
+import {
+  useMutation,
+  useQuery,
+  type ApolloError,
+  type ApolloQueryResult,
+  type DocumentNode,
+} from "@apollo/client";
 import {
   NavLink as RouterLink,
   useParams,
@@ -51,7 +57,11 @@ import ProjectNameEditable from "src/views/projects/projectView/ProjectNameEdita
 import ProjectFollowButton from "src/views/projects/projectView/ProjectFollowButton";
 
 import { useMopedUser } from "src/auth/auth";
-import { useFeedbackSnackbar } from "src/components/useFeedbackSnackbar";
+import {
+  useFeedbackSnackbar,
+  type HandleSnackbar,
+} from "src/components/useFeedbackSnackbar";
+import type { ProjectSummaryQuery } from "src/gql/graphql";
 
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import CreateOutlinedIcon from "@mui/icons-material/CreateOutlined";
@@ -70,6 +80,33 @@ interface DialogState {
   actions: React.ReactNode;
 }
 
+/**
+ * Props that ProjectView passes to every tab component
+ */
+export interface ProjectTabProps {
+  loading: boolean;
+  error?: ApolloError;
+  projectId: number;
+  /** The project summary query result */
+  data: ProjectSummaryQuery;
+  refetch: () => Promise<ApolloQueryResult<ProjectSummaryQuery>>;
+  projectName: string | null | undefined;
+  phaseKey: string | undefined;
+  phaseName: string | undefined;
+  parentProjectId: number | null | undefined;
+  eCaprisSubprojectId: string | null | undefined;
+  /** Closes the current tab and returns to the Summary tab */
+  onCloseTab: () => void;
+  listViewQuery: DocumentNode | null | undefined;
+  handleSnackbar: HandleSnackbar;
+}
+
+interface ProjectTab {
+  label: string;
+  Component: React.ComponentType<ProjectTabProps>;
+  param: string;
+}
+
 function a11yProps(index: number) {
   return {
     id: `simple-tab-${index}`,
@@ -77,13 +114,21 @@ function a11yProps(index: number) {
   };
 }
 
-const TABS = [
+/**
+ * ProjectNotes is still a JS file whose JSDoc `@param` tags make TS infer an incorrect
+ * prop type, so it is cast until the component is migrated to TS (issue #31014).
+ */
+const TABS: ProjectTab[] = [
   { label: "Summary", Component: ProjectSummary, param: "summary" },
   { label: "Map", Component: MapView, param: "map" },
   { label: "Timeline", Component: ProjectTimeline, param: "timeline" },
   { label: "Team", Component: ProjectTeam, param: "team" },
   { label: "Funding", Component: ProjectFunding, param: "funding" },
-  { label: "Notes", Component: ProjectNotes, param: "notes" },
+  {
+    label: "Notes",
+    Component: ProjectNotes as unknown as ProjectTab["Component"],
+    param: "notes",
+  },
   { label: "Files", Component: ProjectFiles, param: "files" },
   {
     label: "Activity",
@@ -547,7 +592,6 @@ const ProjectView = () => {
                               : null
                           }
                         >
-                          {/* @ts-expect-error - Adding types is captured in issue #29271 */}
                           <TabComponent
                             loading={loading}
                             projectId={projectId}

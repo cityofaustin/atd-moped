@@ -26,11 +26,14 @@ export const formatPersonnelActivity = (
   }
 
   if (change.description[0].fields.includes("user_id")) {
+    const changedUser = changeData.old?.user_id
+      ? userList[changeData.old?.user_id as number]
+      : "Unknown";
     return {
       changeIcon,
       changeText: [
         { text: "Replaced team member " },
-        { text: userList[changeData.old.user_id as number], style: "boldText" },
+        { text: changedUser, style: "boldText" },
         { text: " with ", style: null },
         { text: userList[changeData.new.user_id as number], style: "boldText" },
       ],
@@ -42,11 +45,17 @@ export const formatPersonnelActivity = (
     change.description[0].fields.includes("is_deleted") &&
     newIsDeleted === true
   ) {
+    const removedUser = changeData.old?.user_id
+      ? userList[changeData.old?.user_id as number]
+      : "Unknown";
     return {
       changeIcon,
       changeText: [
         { text: "Removed ", style: null },
-        { text: userList[changeData.old.user_id as number], style: "boldText" },
+        {
+          text: removedUser,
+          style: "boldText",
+        },
         { text: " from the team", style: null },
       ],
     };

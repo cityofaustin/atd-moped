@@ -17,20 +17,22 @@ import { type GetMopedProjectChangesQuery } from "src/gql/graphql";
 type GenericActivityLogEntry =
   GetMopedProjectChangesQuery["moped_activity_log"][number];
 
+type ActivityRecord = Record<string, string | number | boolean>;
+
 export type ActivityLogEntry = Omit<
   GenericActivityLogEntry,
   "description" | "record_data"
 > & {
   description: {
     fields: string[];
-    new: Record<string, string | number | boolean>;
-    old: Record<string, string | number | boolean>;
+    new: ActivityRecord;
+    old: ActivityRecord | null;
   }[];
   record_data: {
     event: {
       data: {
-        new: Record<string, string | number | boolean>;
-        old: Record<string, string | number | boolean>;
+        new: ActivityRecord;
+        old: ActivityRecord | null;
       };
       op: string;
     };

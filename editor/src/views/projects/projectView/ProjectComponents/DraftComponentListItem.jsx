@@ -5,7 +5,7 @@ import Button from "@mui/material/Button";
 import ListItemText from "@mui/material/ListItemText";
 import Cancel from "@mui/icons-material/Cancel";
 import CheckCircle from "@mui/icons-material/CheckCircle";
-import { COLORS } from "./mapStyleSettings";
+import { COLORS } from "src/styles/reusableMapStyles";
 import { useComponentListItemText } from "./utils/componentList";
 
 const DraftComponentListItem = ({
