@@ -104,7 +104,6 @@ const theme = createTheme({
       primary: baseColors.textPrimary,
       secondary: baseColors.textSecondary,
     },
-    phase: phaseMapColors,
     map: {
       ...mapColors,
       transparent: "rgba(0,0,0,0)",
