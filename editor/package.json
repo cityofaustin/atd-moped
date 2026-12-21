@@ -57,7 +57,7 @@
     "lodash.get": "^4.4.2",
     "lodash.isequal": "^4.5.0",
     "mapbox-gl": "^3.28.0",
-    "papaparse": "^5.4.1",
+    "papaparse": "^5.7.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-error-boundary": "^4.0.12",
