@@ -15,6 +15,7 @@ import {
   makeTagFormFieldValues,
   makeWorkTypesFormFieldValues,
   makeSchoolBeaconFormFieldValue,
+  makeAddedTagsArray,
 } from "./utils/form";
 
 const EditAttributesModal = ({
@@ -68,17 +69,9 @@ const EditAttributesModal = ({
         }))
       : [];
 
-    const tagsArray = tags
-      ? tags.map((tag) => ({
-          component_tag_id: tag.value,
-          is_deleted: false,
-          project_component_id: projectComponentId,
-        }))
-      : [];
-
-    const keptTagIds = tags ? tags.map(tag => tag.value) : []
     const previousTagIds = initialFormValues.tags ? initialFormValues.tags.map(tag => tag.value) : []
-    console.log({keptTagIds}, {previousTagIds})
+    const tagsArray = makeAddedTagsArray(tags, previousTagIds, projectComponentId)
+    const keptTagIds = tags ? tags.map(tag => tag.value) : []
 
     const signalFromForm = formData.signal;
     const schoolBeaconFromForm = formData.schoolBeacon;

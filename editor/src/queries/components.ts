@@ -216,9 +216,10 @@ export const GET_PROJECT_COMPONENTS = graphql(`
 `);
 
 // This mutation updates component subcomponents and component tags by first updating *all* existing
-// subcomponents and tags to is_deleted = true and then inserting the new subcomponents and tags
-// with is_deleted = false on conflict (Attributes that are not deleted in the UI by the user
-// are switched to is_deleted = false by the mutation). It also handles deleting/creating of signal
+// subcomponents to is_deleted = true and then inserting the new subcomponents with is_deleted = false
+// on conflict (Attributes that are not deleted in the UI by the user are switched to is_deleted = false
+// by the mutation). Tags are deleted if their id is missing from the payload (meaning it was removed) and only
+// inserted if the tag is new. The mutation also handles deleting/creating of signal
 // features and intersection/point features as needed when component type is changed
 export const UPDATE_COMPONENT_ATTRIBUTES = graphql(`
   mutation UpdateProjectComponent(

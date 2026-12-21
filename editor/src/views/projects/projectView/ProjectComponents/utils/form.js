@@ -303,6 +303,26 @@ export const makeTagFormFieldValues = (tags) => {
 };
 
 /**
+ * Makes an array of new tags to include in payload, filtering out existing tags
+ * and formatting in correct format
+ * @param {Array} tags - The component tag records
+ * @param {Array} previousTagIds - array of initial tag ids, before form was edited
+ * @param {numer} projectComponentId - project component ID
+ * @returns {Array} array of tag objects
+ */
+export const makeAddedTagsArray = (tags, previousTagIds, projectComponentId) => {
+   const allTags = tags
+      ? tags.map((tag) => ({
+          component_tag_id: tag.value,
+          is_deleted: false,
+          project_component_id: projectComponentId,
+        }))
+      : [];
+    return allTags.filter(tag => !previousTagIds.includes(tag.component_tag_id))
+
+}
+
+/**
  * Watch parent field and reset dependent field to default value when parent field changes
  * @param {Object} parentValue - Option object with value and label
  * @param {string} dependentFieldName - Name of the dependent field
