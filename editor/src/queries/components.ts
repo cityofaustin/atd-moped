@@ -234,6 +234,7 @@ export const UPDATE_COMPONENT_ATTRIBUTES = graphql(`
     $subphaseId: Int
     $completionDate: timestamptz
     $componentTags: [moped_proj_component_tags_insert_input!]!
+    $keptTagIds: [Int!]!
     $srtsId: String
     $locationDescription: String
   ) {
@@ -250,7 +251,8 @@ export const UPDATE_COMPONENT_ATTRIBUTES = graphql(`
       affected_rows
     }
     update_moped_proj_component_tags(
-      where: { project_component_id: { _eq: $projectComponentId } }
+      where: { project_component_id: { _eq: $projectComponentId },
+            component_tag_id: {_nin: $keptTagIds}}
       _set: { is_deleted: true }
     ) {
       affected_rows

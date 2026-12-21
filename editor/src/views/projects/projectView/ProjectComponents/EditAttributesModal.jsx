@@ -76,6 +76,10 @@ const EditAttributesModal = ({
         }))
       : [];
 
+    const keptTagIds = tags ? tags.map(tag => tag.value) : []
+    const previousTagIds = initialFormValues.tags ? initialFormValues.tags.map(tag => tag.value) : []
+    console.log({keptTagIds}, {previousTagIds})
+
     const signalFromForm = formData.signal;
     const schoolBeaconFromForm = formData.schoolBeacon;
     const { signalsToCreate, schoolBeaconsToCreate, featureIdsToDelete } =
@@ -98,6 +102,7 @@ const EditAttributesModal = ({
         phaseId: phase?.value,
         subphaseId: subphase?.value,
         componentTags: tagsArray,
+        keptTagIds: keptTagIds,
         completionDate,
         srtsId,
         locationDescription,
