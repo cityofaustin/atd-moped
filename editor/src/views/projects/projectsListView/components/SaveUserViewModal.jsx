@@ -15,7 +15,9 @@ const SaveUserViewModal = ({
   handleSnackbar,
   searchTerm,
 }) => {
-  const [saveView, { loading }] = useMutation(ADD_USER_SAVED_VIEW);
+  const [saveView, { loading }] = useMutation(ADD_USER_SAVED_VIEW, {
+    context: { skipGlobalErrorHandler: true },
+  });
 
   const { pathname, search } = useLocation();
 
