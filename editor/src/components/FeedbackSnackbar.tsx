@@ -1,4 +1,5 @@
-import { Alert, Snackbar, type SnackbarProps } from "@mui/material";
+import { Alert, IconButton, Snackbar, type SnackbarProps } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import type {
   HandleSnackbarClose,
   SnackbarState,
@@ -30,6 +31,32 @@ const FeedbackSnackbar = ({
       <Alert
         onClose={handleSnackbarClose}
         severity={snackbarState.severity || undefined}
+        sx={{
+          alignItems: "center",
+          "& .MuiAlert-message": {
+            flexGrow: 1,
+            textAlign: "left",
+          },
+          "& .MuiAlert-action": {
+            alignItems: "center",
+            paddingTop: 0,
+          },
+        }}
+        action={
+          snackbarState.action ? (
+            <>
+              {snackbarState.action}
+              <IconButton
+                aria-label="close"
+                color="inherit"
+                onClick={handleSnackbarClose}
+                size="small"
+              >
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            </>
+          ) : undefined
+        }
       >
         {snackbarState.message}
       </Alert>

@@ -7,6 +7,7 @@ export const USER_SAVED_VIEWS_QUERY = graphql(`
         created_by_user_id: { _eq: $userId }
         is_deleted: { _eq: false }
       }
+      order_by: { created_at: desc }
     ) {
       id
       description

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useQuery } from "@apollo/client";
-import { NavLink as RouterLink } from "react-router";
+import { NavLink as RouterLink, useSearchParams } from "react-router";
 
 // Material
 import {
@@ -46,12 +46,15 @@ function a11yProps(index) {
 const TABS = [
   {
     label: "My projects",
+    param: "my_projects",
   },
   {
     label: "Following",
+    param: "following",
   },
   {
     label: "Saved views",
+    param: "saved_views",
   },
 ];
 
@@ -223,6 +226,7 @@ const useColumns = ({ data, refetch, handleSnackbar }) => {
 };
 
 const DashboardView = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const mopedUser = useMopedUser();
   const userId = mopedUser?.user_id;
   const userName = mopedUser?.first_name;
@@ -239,7 +243,10 @@ const DashboardView = () => {
     console.log(error);
   }
 
-  const [activeTab, setActiveTab] = useState(0);
+  const activeTabIndex = TABS.findIndex(
+    (tab) => tab.param === searchParams.get("tab")
+  );
+  const activeTab = activeTabIndex >= 0 ? activeTabIndex : 0;
 
   // rows and rowModesModel used in DataGrid
   const [rowModesModel, setRowModesModel] = useState({});
@@ -255,7 +262,7 @@ const DashboardView = () => {
   }, [data, activeTab]);
 
   const handleChange = (event, newValue) => {
-    setActiveTab(newValue);
+    setSearchParams({ tab: TABS[newValue].param });
   };
 
   const dataGridColumns = useColumns({
