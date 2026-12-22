@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
@@ -9,14 +8,21 @@ import { isValidUrl } from "src/utils/urls";
 import { cleanUpFileKey } from "src/views/projects/projectView/ProjectFiles/helpers";
 import { getCognitoSession } from "src/auth/session";
 
+interface ProjectFileLinkProps {
+  /** S3 upload: clickable link that triggers a download */
+  fileKey: string | null;
+  /** Valid URL: external link or Network path: monospace text block */
+  fileUrl: string | null;
+  /** Name of the file */
+  fileName: string | null;
+  /** Whether to display a condensed version of the file link */
+  condensed?: boolean;
+  /** Whether to show the network path style for valid URLs that are not http/https */
+  showNetworkPathStyles?: boolean;
+}
+
 /**
  * Renders a file link based on the file type
- * @param {string} fileKey S3 upload: clickable link that triggers a download
- * @param {string} fileUrl Valid URL: external link or Network path: monospace text block
- * @param {string} fileName Name of the file
- * @param {boolean} condensed Whether to display a condensed version of the file link
- * @param {boolean} showNetworkPathStyles Whether to show the network path style for valid URLs that are not http/https
- * @returns {JSX.Element}
  */
 const ProjectFileLink = ({
   fileKey,
@@ -24,7 +30,7 @@ const ProjectFileLink = ({
   fileName,
   condensed = false,
   showNetworkPathStyles = true,
-}) => {
+}: ProjectFileLinkProps) => {
   /* Download file */
   if (fileKey) {
     const displayName = cleanUpFileKey(fileKey);
@@ -48,7 +54,7 @@ const ProjectFileLink = ({
   }
 
   /* Show url to file */
-  if (isValidUrl(fileUrl)) {
+  if (fileUrl && isValidUrl(fileUrl)) {
     return (
       <ExternalLink
         linkProps={{
@@ -99,12 +105,12 @@ const ProjectFileLink = ({
               }
             : { display: "block", wordWrap: "break-word" }),
         }}
-        title={fileUrl}
+        title={fileUrl ?? ""}
       >
         {fileName}
       </Typography>
       <CopyTextButton
-        textToCopy={fileUrl}
+        textToCopy={fileUrl ?? ""}
         copyButtonText="Copy network location"
         iconButtonProps={{ size: "small" }}
         iconProps={{ fontSize: "small" }}

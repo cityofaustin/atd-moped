@@ -1,6 +1,13 @@
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
+import {
+  type ActivityLogEntry,
+  type LookupDataType,
+} from "src/utils/activityLogHelpers";
 
-export const formatPersonnelActivity = (change, userList) => {
+export const formatPersonnelActivity = (
+  change: ActivityLogEntry,
+  userList: LookupDataType["userList"]
+) => {
   const changeIcon = <PeopleOutlinedIcon />;
 
   const changeData = change.record_data.event.data;
@@ -12,20 +19,23 @@ export const formatPersonnelActivity = (change, userList) => {
       changeIcon,
       changeText: [
         { text: "Added ", style: null },
-        { text: userList[changeData.new.user_id], style: "boldText" },
+        { text: userList[changeData.new.user_id as number], style: "boldText" },
         { text: " to the team", style: null },
       ],
     };
   }
 
   if (change.description[0].fields.includes("user_id")) {
+    const changedUser = changeData.old?.user_id
+      ? userList[changeData.old?.user_id as number]
+      : "Unknown";
     return {
       changeIcon,
       changeText: [
         { text: "Replaced team member " },
-        { text: userList[changeData.old.user_id], style: "boldText" },
+        { text: changedUser, style: "boldText" },
         { text: " with ", style: null },
-        { text: userList[changeData.new.user_id], style: "boldText" },
+        { text: userList[changeData.new.user_id as number], style: "boldText" },
       ],
     };
   }
@@ -35,11 +45,17 @@ export const formatPersonnelActivity = (change, userList) => {
     change.description[0].fields.includes("is_deleted") &&
     newIsDeleted === true
   ) {
+    const removedUser = changeData.old?.user_id
+      ? userList[changeData.old?.user_id as number]
+      : "Unknown";
     return {
       changeIcon,
       changeText: [
         { text: "Removed ", style: null },
-        { text: userList[changeData.old.user_id], style: "boldText" },
+        {
+          text: removedUser,
+          style: "boldText",
+        },
         { text: " from the team", style: null },
       ],
     };
@@ -51,7 +67,7 @@ export const formatPersonnelActivity = (change, userList) => {
       changeIcon,
       changeText: [
         { text: "Updated team member notes for " },
-        { text: userList[changeData.new.user_id], style: "boldText" },
+        { text: userList[changeData.new.user_id as number], style: "boldText" },
       ],
     };
     // the only other change that would be reflected here is adding or removing roles
@@ -60,7 +76,7 @@ export const formatPersonnelActivity = (change, userList) => {
       changeIcon,
       changeText: [
         { text: "Updated personnel role for " },
-        { text: userList[changeData.new.user_id], style: "boldText" },
+        { text: userList[changeData.new.user_id as number], style: "boldText" },
       ],
     };
   }

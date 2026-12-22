@@ -1,6 +1,13 @@
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
+import {
+  type ActivityLogEntry,
+  type LookupDataType,
+} from "../activityLogHelpers";
 
-export const formatTagsActivity = (change, tagList) => {
+export const formatTagsActivity = (
+  change: ActivityLogEntry,
+  tagList: LookupDataType["tagList"]
+) => {
   const changeIcon = <LocalOfferOutlinedIcon />;
 
   // Adding a new tag
@@ -10,7 +17,7 @@ export const formatTagsActivity = (change, tagList) => {
       changeText: [
         { text: "Project tagged with ", style: null },
         {
-          text: tagList[change.record_data.event.data.new.tag_id],
+          text: tagList[change.record_data.event.data.new.tag_id as number],
           style: "boldText",
         },
       ],
@@ -22,7 +29,7 @@ export const formatTagsActivity = (change, tagList) => {
       changeText: [
         { text: "Project tag removed  ", style: null },
         {
-          text: tagList[change.record_data.event.data.new.tag_id],
+          text: tagList[change.record_data.event.data.new.tag_id as number],
           style: "boldText",
         },
       ],
