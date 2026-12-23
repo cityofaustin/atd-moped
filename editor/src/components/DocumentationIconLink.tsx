@@ -1,23 +1,22 @@
 import { Link as RouterLink } from "react-router";
 import { Tooltip } from "@mui/material";
-import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
+import IconButton, { type IconButtonProps } from "@mui/material/IconButton";
 import MenuBookOutlined from "@mui/icons-material/MenuBookOutlined";
 
-/**
- * Documentation icon link component for pointing to documentation or data dictionary
- *
- * @param {string} tooltipText - Tooltip text displayed on hover
- * @param {string} documentationLink - Link to documentation
- * @param {string} size - MUI size variant of the icon button (small, medium, large)
- * @param {object} iconButtonSx - Optional sx styling for the IconButton
- */
+interface DocumentationIconLinkProps {
+  tooltipText?: string;
+  documentationLink: string;
+  size?: IconButtonProps["size"];
+  iconButtonSx?: IconButtonProps["sx"];
+}
+
 const DocumentationIconLink = ({
   tooltipText = "View documentation",
   documentationLink,
   size = "small",
   iconButtonSx = {},
-}) => (
+}: DocumentationIconLinkProps) => (
   <Tooltip title={tooltipText}>
     <Link
       component={RouterLink}
