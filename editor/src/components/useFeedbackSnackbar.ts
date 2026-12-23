@@ -1,18 +1,18 @@
-import {
-  useCallback,
-  useState,
-  type ReactNode,
-  type SyntheticEvent,
-} from "react";
+import { useCallback, useState, type SyntheticEvent } from "react";
 import type { AlertProps, SnackbarCloseReason } from "@mui/material";
+
+export interface SnackbarAction {
+  url: string;
+  message: string;
+}
 
 export interface SnackbarState {
   /** Whether the snackbar is open */
   open: boolean;
   /** The message to display in the snackbar */
   message: string;
-  /** Optional action rendered alongside the message */
-  action?: ReactNode;
+  /** Optional link action displayed alongside the message */
+  action?: SnackbarAction;
   /** The MUI Alert severity ("success", "error", "warning", "info") */
   severity: AlertProps["severity"] | "";
 }
@@ -29,7 +29,7 @@ export type HandleSnackbar = (
   message: string,
   severity: AlertProps["severity"] | "",
   error?: unknown,
-  action?: ReactNode
+  action?: SnackbarAction
 ) => void;
 
 /**

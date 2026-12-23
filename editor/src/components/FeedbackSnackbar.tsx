@@ -1,5 +1,12 @@
-import { Alert, IconButton, Snackbar, type SnackbarProps } from "@mui/material";
+import {
+  Alert,
+  Button,
+  IconButton,
+  Snackbar,
+  type SnackbarProps,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { NavLink as RouterLink } from "react-router";
 import type {
   HandleSnackbarClose,
   SnackbarState,
@@ -45,7 +52,14 @@ const FeedbackSnackbar = ({
         action={
           snackbarState.action ? (
             <>
-              {snackbarState.action}
+              <Button
+                component={RouterLink}
+                to={snackbarState.action.url}
+                color="inherit"
+                sx={{ mx: 1 }}
+              >
+                {snackbarState.action.message}
+              </Button>
               <IconButton
                 aria-label="close"
                 color="inherit"
