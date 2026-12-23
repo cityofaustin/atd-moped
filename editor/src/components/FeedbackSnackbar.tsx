@@ -47,6 +47,7 @@ const FeedbackSnackbar = ({
           "& .MuiAlert-action": {
             alignItems: "center",
             paddingTop: 0,
+            marginLeft: 3,
           },
         }}
         action={
@@ -56,7 +57,7 @@ const FeedbackSnackbar = ({
                 component={RouterLink}
                 to={snackbarState.action.url}
                 color="inherit"
-                sx={{ mx: 1 }}
+                sx={{ mr: 1 }}
               >
                 {snackbarState.action.message}
               </Button>
