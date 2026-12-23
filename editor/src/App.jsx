@@ -54,7 +54,9 @@ const useApolloClient = () => {
       };
     });
 
-    const errorLink = onError(({ graphQLErrors, networkError }) => {
+    const errorLink = onError(({ operation, graphQLErrors, networkError }) => {
+      if (operation.getContext().skipGlobalErrorHandler) return;
+
       if (graphQLErrors) {
         // Concatenate all error messages to create a single error and message
         const concatenatedMessage = graphQLErrors

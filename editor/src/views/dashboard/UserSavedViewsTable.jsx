@@ -41,9 +41,11 @@ const useColumns = ({
             <Link
               href={row.url}
               sx={{
+                display: "inline-block",
+                maxWidth: "100%",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
-                display: "block",
+                whiteSpace: "nowrap",
               }}
             >
               {row.description}

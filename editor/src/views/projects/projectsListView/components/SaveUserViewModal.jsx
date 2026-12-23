@@ -14,7 +14,9 @@ const SaveUserViewModal = ({
   handleSnackbar,
   searchTerm,
 }) => {
-  const [saveView, { loading }] = useMutation(ADD_USER_SAVED_VIEW);
+  const [saveView, { loading }] = useMutation(ADD_USER_SAVED_VIEW, {
+    context: { skipGlobalErrorHandler: true },
+  });
 
   const { pathname, search } = useLocation();
 
@@ -58,7 +60,10 @@ const SaveUserViewModal = ({
         // close modal upon successful save
         onClose();
         setIsViewSaved(true);
-        handleSnackbar(true, "View saved to Dashboard", "success");
+        handleSnackbar(true, "View saved to dashboard", "success", undefined, {
+          url: "/moped/dashboard?tab=saved_views",
+          message: "Open saved views",
+        });
       })
       .catch((error) => {
         handleSnackbar(true, "Error saving view to Dashboard", "error", error);
