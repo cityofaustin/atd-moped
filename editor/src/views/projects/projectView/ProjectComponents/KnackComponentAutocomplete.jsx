@@ -11,7 +11,6 @@ import { filterOptions } from "src/utils/autocompleteHelpers";
 /**
  * Material Autocomplete wrapper that enables selecting a traffic/phb signal record from a
  * Socrata dataset and setting it as a project component.
- * @param {Object} classes - MaterialUI style object
  * @param {Function} onChange - callback function to run when the signal is changed for React Hook Form
  * @param {Object} value - the signal feature to set as the value of the autocomplete from React Hook Form
  * @param {Function} onOptionsLoaded - callback function to run when the options are loaded
@@ -25,7 +24,6 @@ import { filterOptions } from "src/utils/autocompleteHelpers";
 const KnackComponentAutocomplete = React.forwardRef(
   (
     {
-      classes,
       onChange,
       value,
       onOptionsLoaded,
@@ -71,7 +69,6 @@ const KnackComponentAutocomplete = React.forwardRef(
 
     return (
       <Autocomplete
-        className={classes}
         id="knack-component-autocomplete"
         filterOptions={filterOptions}
         isOptionEqualToValue={isOptionEqualToValue}
@@ -91,8 +88,9 @@ const KnackComponentAutocomplete = React.forwardRef(
             {...textInputOptions}
             slotProps={{
               ...params.slotProps,
-              inputLabel: { required: false }
-            }} />
+              inputLabel: { required: false },
+            }}
+          />
         )}
         value={value}
       />

@@ -12,7 +12,7 @@ const Page = forwardRef<HTMLDivElement, PageProps>(
     useDocumentTitle(title);
 
     return (
-      <Box className="page" ref={ref} {...rest}>
+      <Box ref={ref} {...rest}>
         <title>{title}</title>
 
         {children}

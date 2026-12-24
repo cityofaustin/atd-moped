@@ -97,7 +97,6 @@ const DataGridActions = ({
           icon={<CloseIcon sx={defaultEditColumnIconStyle} />}
           label="Cancel"
           key="cancel"
-          className="textPrimary"
           onClick={handleCancelClick(id)}
           color="inherit"
         />
@@ -115,7 +114,6 @@ const DataGridActions = ({
         icon={<EditOutlinedIcon sx={defaultEditColumnIconStyle} />}
         label="Edit"
         key="edit"
-        className="textPrimary"
         onClick={handleEditClick(id)}
         color="inherit"
         disabled={editDisabled}
@@ -126,7 +124,6 @@ const DataGridActions = ({
         icon={<AttachFileOutlinedIcon sx={defaultEditColumnIconStyle} />}
         label="Attachment"
         key="attachment"
-        className="textPrimary"
         onClick={handleFileAttachmentClick(id)}
         color="inherit"
       />

@@ -23,7 +23,6 @@ function TabPanel(props: TabPanelProps) {
     >
       {value === index && (
         <Box
-          className={props.className}
           sx={{
             p: 3,
           }}
