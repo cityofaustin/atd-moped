@@ -1,5 +1,5 @@
 import React from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Box, FormControlLabel, Grid, Switch } from "@mui/material";
 import ControlledTextInput from "src/components/forms/ControlledTextInput";
@@ -44,7 +44,6 @@ const DefineProjectForm = ({ handleSave, loading, success }) => {
   const {
     handleSubmit,
     control,
-    watch,
     formState: { errors, isDirty, isValid },
   } = useForm({
     defaultValues: {
@@ -58,7 +57,10 @@ const DefineProjectForm = ({ handleSave, loading, success }) => {
     resolver: yupResolver(validationSchema),
   });
 
-  const [isSignalProject] = watch(["isSignalProject"]);
+  const [isSignalProject] = useWatch({
+    control,
+    name: ["isSignalProject"],
+  });
 
   return (
     <Box
