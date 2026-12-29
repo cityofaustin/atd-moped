@@ -163,6 +163,21 @@ export const waitForActivity = async ({
     .toBe(true);
 };
 
+/** Set up related records directly so a test can start at the step it's about */
+export const insertOne = async <T = Record<string, unknown>>(
+  table: string,
+  object: Record<string, unknown>,
+  returning: string
+): Promise<T> => {
+  const data = await adminGql<Record<string, T>>(
+    `mutation InsertOne($object: ${table}_insert_input!) {
+      insert_${table}_one(object: $object) { ${returning} }
+    }`,
+    { object }
+  );
+  return data[`insert_${table}_one`];
+};
+
 /** A project's files, newest first, to check what an upload saved */
 export const projectFiles = async (projectId: number) => {
   const { moped_project_files } = await adminGql<{

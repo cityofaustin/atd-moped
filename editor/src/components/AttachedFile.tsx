@@ -48,6 +48,7 @@ const AttachedFile = ({
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
     useState(false);
   const menuOpen = Boolean(anchorElement);
+  const menuId = `funding-file-action-menu-${fileRecordId}`;
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorElement(event.currentTarget);
@@ -94,11 +95,17 @@ const AttachedFile = ({
         condensed
         showNetworkPathStyles={false}
       />
-      <IconButton onClick={handleMenuOpen}>
+      <IconButton
+        onClick={handleMenuOpen}
+        aria-label={`Actions for ${file.file_name}`}
+        aria-haspopup="true"
+        aria-controls={menuOpen ? menuId : undefined}
+        aria-expanded={menuOpen ? "true" : undefined}
+      >
         <MoreHorizIcon />
       </IconButton>
       <Menu
-        id={`funding-file-action-menu-${fileRecordId}`}
+        id={menuId}
         anchorEl={anchorElement}
         keepMounted
         open={menuOpen}

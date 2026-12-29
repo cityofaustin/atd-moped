@@ -13,6 +13,14 @@ describe("isValidUrl()", () => {
     expect(isValidUrl(wwwOnlyAddress)).toBe(false);
     expect(isValidUrl(justLetters)).toBe(false);
   });
+
+  /* ProjectFileLink shows anything that isn't a valid URL as a copyable
+   * network path instead of a hyperlink. QA sheet row 100. */
+  it("treats network paths as not URLs", () => {
+    expect(isValidUrl("G:/this/is/my/folder")).toBe(false);
+    expect(isValidUrl("G:\\this\\is\\my\\folder")).toBe(false);
+    expect(isValidUrl("\\\\coacd.org\\dfs\\ATD\\plans")).toBe(false);
+  });
 });
 
 describe("makeUrlValid()", () => {
