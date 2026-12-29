@@ -1,6 +1,13 @@
 import GroupOutlined from "@mui/icons-material/GroupOutlined";
+import {
+  type ActivityLogEntry,
+  type LookupDataType,
+} from "src/utils/activityLogHelpers";
 
-export const formatPartnersActivity = (change, entityList) => {
+export const formatPartnersActivity = (
+  change: ActivityLogEntry,
+  entityList: LookupDataType["entityList"]
+) => {
   const changeIcon = <GroupOutlined />;
   const newIsDeleted = change.record_data.event.data.new.is_deleted;
 
@@ -11,7 +18,9 @@ export const formatPartnersActivity = (change, entityList) => {
       changeText: [
         { text: "Added project partner ", style: null },
         {
-          text: entityList[change.record_data.event.data.new.entity_id],
+          text: entityList[
+            change.record_data.event.data.new.entity_id as number
+          ],
           style: "boldText",
         },
       ],
@@ -27,7 +36,9 @@ export const formatPartnersActivity = (change, entityList) => {
         changeText: [
           { text: "Removed project partner ", style: null },
           {
-            text: entityList[change.record_data.event.data.new.entity_id],
+            text: entityList[
+              change.record_data.event.data.new.entity_id as number
+            ],
             style: "boldText",
           },
         ],
@@ -40,7 +51,9 @@ export const formatPartnersActivity = (change, entityList) => {
       changeText: [
         { text: "Changed project partner ", style: null },
         {
-          text: entityList[change.record_data.event.data.new.entity_id],
+          text: entityList[
+            change.record_data.event.data.new.entity_id as number
+          ],
           style: "boldText",
         },
       ],

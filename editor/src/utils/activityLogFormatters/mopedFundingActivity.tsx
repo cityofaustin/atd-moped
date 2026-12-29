@@ -1,24 +1,32 @@
 import MonetizationOnOutlinedIcon from "@mui/icons-material/MonetizationOnOutlined";
 import { ProjectActivityLogTableMaps } from "../../views/projects/projectView/ProjectActivityLogTableMaps";
 import isEqual from "lodash.isequal";
+import {
+  type ActivityLogEntry,
+  type LookupDataType,
+} from "src/utils/activityLogHelpers";
 
-const getFundingSourceIdText = (newRecord, fundingSources, fundingPrograms) => {
+const getFundingSourceIdText = (
+  newRecord: Record<string, number | string | boolean>,
+  fundingSources: LookupDataType["fundingSources"],
+  fundingPrograms: LookupDataType["fundingPrograms"]
+) => {
   if (!newRecord || !fundingSources || !fundingPrograms) {
     return;
   }
   if (newRecord.funding_source_id) {
-    return fundingSources?.[newRecord.funding_source_id];
+    return fundingSources?.[newRecord.funding_source_id as number];
   } else if (newRecord.funding_program_id) {
-    return fundingPrograms?.[newRecord.funding_program_id];
+    return fundingPrograms?.[newRecord.funding_program_id as number];
   } else {
     return;
   }
 };
 
 export const formatFundingActivity = (
-  change,
-  fundingSources,
-  fundingPrograms
+  change: ActivityLogEntry,
+  fundingSources: LookupDataType["fundingSources"],
+  fundingPrograms: LookupDataType["fundingPrograms"]
 ) => {
   const entryMap = ProjectActivityLogTableMaps["moped_proj_funding"];
 
@@ -82,7 +90,7 @@ export const formatFundingActivity = (
 
   // Multiple fields in the moped_proj_funding table can be updated at once
   // We list the fields changed in the activity log, this gathers the fields changed
-  const changes = [];
+  const changes: string[] = [];
   const fieldsToSkip = [
     "updated_at",
     "updated_by_user_id",

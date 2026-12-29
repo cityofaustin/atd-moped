@@ -1,9 +1,17 @@
-export const formatProjectTypesActivity = (change, projectTypeList) => {
+import {
+  type ActivityLogEntry,
+  type LookupDataType,
+} from "src/utils/activityLogHelpers";
+
+export const formatProjectTypesActivity = (
+  change: ActivityLogEntry,
+  projectTypeList: LookupDataType["projectTypeList"]
+) => {
   const changeIcon = (
     <span className="material-symbols-outlined">summarize</span>
   );
   const projectType =
-    projectTypeList[change.record_data.event.data.new.project_type_id];
+    projectTypeList[change.record_data.event.data.new.project_type_id as number];
   const newIsDeleted = change.record_data.event.data.new.is_deleted;
   const displayText = {
     text: projectType,

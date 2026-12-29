@@ -1,4 +1,15 @@
-export const ProjectActivityLogTableMaps = {
+type FieldConfig = {
+  icon?: string;
+  label: string;
+  lookup?: string;
+};
+
+type TableConfig = {
+  label: string;
+  fields: Record<string, FieldConfig>;
+};
+
+const activityLogTableMaps = {
   moped_project: {
     label: "Project",
     fields: {
@@ -91,42 +102,34 @@ export const ProjectActivityLogTableMaps = {
       project_sponsors: {
         icon: "",
         label: "sponsor",
-        type: "text",
       },
       entity_list_id: {
         icon: "",
         label: "list ID",
-        type: "int4",
       },
       date_added: {
         icon: "",
         label: "date added",
-        type: "timestamptz",
       },
       project_id: {
         icon: "",
         label: "ID",
-        type: "int4",
       },
       project_personnel: {
         icon: "",
         label: "personnel",
-        type: "text",
       },
       workgroups: {
         icon: "",
         label: "work groups",
-        type: "int4",
       },
       partners: {
         icon: "",
         label: "partners",
-        type: "text",
       },
       project_groups: {
         icon: "",
         label: "groups",
-        type: "bpchar",
       },
     },
   },
@@ -210,48 +213,39 @@ export const ProjectActivityLogTableMaps = {
       date_added: {
         icon: "",
         label: "date added",
-        type: "timestamptz",
       },
       created_at: {
         icon: "",
         label: "created at",
-        type: "timestamptz",
       },
       added_by: {
         icon: "",
         label: "added by",
-        type: "int4",
       },
       added_by_user_id: {
         icon: "",
         label: "added by user",
-        type: "int4",
       },
       proj_partner_id: {
         icon: "",
         label: "partner ID",
-        type: "int4",
       },
       // deprecated column, but keeping because historical activities depend on it
       partner_name: {
         icon: "",
         label: "name",
-        type: "text",
       },
       entity_id: {
         icon: "",
         label: "entity ID",
-        type: "int4",
       },
       project_id: {
         icon: "",
         label: "project ID",
-        type: "int4",
       },
       is_deleted: {
         icon: "",
         label: "is deleted",
-        type: "boolean",
       },
     },
   },
@@ -403,77 +397,62 @@ export const ProjectActivityLogTableMaps = {
       project_file_id: {
         icon: "",
         label: "ID",
-        data_type: "int4",
       },
       project_id: {
         icon: "",
         label: "Project ID",
-        data_type: "int4",
       },
       file_key: {
         icon: "",
         label: "file name",
-        data_type: "text",
       },
       file_name: {
         icon: "",
         label: "title",
-        data_type: "text",
       },
       file_description: {
         icon: "",
         label: "description",
-        data_type: "text",
       },
       file_size: {
         icon: "",
         label: "size",
-        data_type: "int4",
       },
       file_permissions: {
         icon: "",
         label: "permissions",
-        data_type: "jsonb",
       },
       file_metadata: {
         icon: "",
         label: "metadata",
-        data_type: "jsonb",
       },
       api_response: {
         icon: "",
         label: "API response",
-        data_type: "jsonb",
       },
       created_by: {
         icon: "",
         label: "created by",
-        data_type: "int4",
       },
       create_date: {
         icon: "",
         label: "create date",
-        data_type: "date",
       },
       is_scanned: {
         icon: "",
         label: "scanned flag",
-        data_type: "bool",
       },
       is_deleted: {
         icon: "",
         label: "deleted flag",
-        data_type: "bool",
       },
       file_type: {
         icon: "",
         label: "file type",
-        data_type: "integer",
       },
       file_url: {
         icon: "",
         label: "file link",
-        data_type: "text",
       },
     },
   },
@@ -556,46 +535,39 @@ export const ProjectActivityLogTableMaps = {
       project_id: {
         icon: "",
         label: "project ID",
-        data_type: "integer",
       },
       project_type_id: {
         icon: "",
         label: "project type ID",
-        data_type: "integer",
       },
       date_added: {
         icon: "",
         label: "date added",
-        data_type: "timestamptz",
       },
       created_at: {
         icon: "",
         label: "created at",
-        data_type: "timestamptz",
       },
       added_by: {
         icon: "",
         label: "added by",
-        data_type: "integer",
       },
       added_by_user_id: {
         icon: "",
         label: "added by user",
-        data_type: "integer",
       },
       id: {
         icon: "",
         label: "ID",
-        data_type: "integer",
       },
       is_deleted: {
         icon: "",
         label: "is deleted",
-        data_type: "boolean",
       },
     },
   },
   moped_proj_tags: {
+    label: "Project tags",
     fields: {
       tag_id: {
         label: "Tag ID",
@@ -646,4 +618,9 @@ export const ProjectActivityLogTableMaps = {
       },
     },
   },
-};
+} satisfies Record<string, TableConfig>;
+
+// derive the union of table names from the map itself, so the type can't drift from the data.
+type ActivityLogTableName = keyof typeof activityLogTableMaps;
+
+export const ProjectActivityLogTableMaps: Record<ActivityLogTableName, TableConfig> = activityLogTableMaps;

@@ -649,43 +649,42 @@ const ProjectFundingTable = ({
           dataLookups={dataLookups}
         />
       )}
-      {isFileAttachmentDialogOpen && fileAttachmentParentRecord && (
-        // @ts-expect-error Migrating ProjectFilesAttachmentDialog to TS captured in issue #29892
-        <ProjectFilesAttachmentDialog
-          projectId={projectId}
-          isFileAttachmentDialogOpen={isFileAttachmentDialogOpen}
-          handleSnackbar={handleSnackbar}
-          onClose={() => {
-            setIsFileAttachmentDialogOpen(false);
-            setFileAttachmentId(null);
-          }}
-          refetch={refetch}
-          dataLookups={dataLookups}
-          fileAttachmentParentRecord={fileAttachmentParentRecord}
-          fileConnectionData={createFundingFileConnectionData(
-            fileAttachmentParentRecord,
-            projectId
-          )}
-          addFileMutation={
-            !fileAttachmentParentRecord.isNew &&
-            fileAttachmentParentRecord?.is_synced_from_ecapris
-              ? CREATE_FILE_ECAPRIS_FUNDING_ATTACHMENT
-              : CREATE_FILE_MOPED_FUNDING_ATTACHMENT
-          }
-          existingFileMutation={
-            !fileAttachmentParentRecord.isNew &&
-            fileAttachmentParentRecord?.is_synced_from_ecapris
-              ? ATTACH_EXISTING_FILE_TO_ECAPRIS_FUNDING
-              : ATTACH_EXISTING_FILE_TO_MOPED_FUNDING
-          }
-          filesType={
-            !fileAttachmentParentRecord.isNew &&
-            fileAttachmentParentRecord?.is_synced_from_ecapris
-              ? "ecapris_funding_files"
-              : "moped_funding_files"
-          }
-        />
-      )}
+      {isFileAttachmentDialogOpen &&
+        fileAttachmentParentRecord &&
+        !fileAttachmentParentRecord.isNew &&
+        dataLookups && (
+          <ProjectFilesAttachmentDialog
+            projectId={projectId}
+            isFileAttachmentDialogOpen={isFileAttachmentDialogOpen}
+            handleSnackbar={handleSnackbar}
+            onClose={() => {
+              setIsFileAttachmentDialogOpen(false);
+              setFileAttachmentId(null);
+            }}
+            refetch={refetch}
+            dataLookups={dataLookups}
+            fileAttachmentParentRecord={fileAttachmentParentRecord}
+            fileConnectionData={createFundingFileConnectionData(
+              fileAttachmentParentRecord,
+              projectId
+            )}
+            addFileMutation={
+              fileAttachmentParentRecord?.is_synced_from_ecapris
+                ? CREATE_FILE_ECAPRIS_FUNDING_ATTACHMENT
+                : CREATE_FILE_MOPED_FUNDING_ATTACHMENT
+            }
+            existingFileMutation={
+              fileAttachmentParentRecord?.is_synced_from_ecapris
+                ? ATTACH_EXISTING_FILE_TO_ECAPRIS_FUNDING
+                : ATTACH_EXISTING_FILE_TO_MOPED_FUNDING
+            }
+            filesType={
+              fileAttachmentParentRecord?.is_synced_from_ecapris
+                ? "ecapris_funding_files"
+                : "moped_funding_files"
+            }
+          />
+        )}
     </div>
   );
 };
