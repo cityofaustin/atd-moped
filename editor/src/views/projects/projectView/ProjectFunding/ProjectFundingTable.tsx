@@ -519,18 +519,15 @@ const ProjectFundingTable = ({
         isCellEditable={isCellEditable}
         onRowModesModelChange={setRowModesModel}
         processRowUpdate={processRowUpdate}
-        toolbar
         onCellKeyDown={handleTabKeyDown}
         onCellDoubleClick={doubleClickListener}
         localeText={{ noRowsLabel: "No funding sources" }}
         slots={{
-          // @ts-expect-error Replace DataGridToolbar with Toolbar and migrate; captured in issue #29887
           toolbar: DataGridToolbar,
         }}
         slotProps={{
           toolbar: {
             title: "Funding sources",
-            // @ts-expect-error Replace DataGridToolbar with Toolbar and migrate; captured in issue #29887
             primaryActionButton: (
               <Button
                 variant="contained"

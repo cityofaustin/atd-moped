@@ -1,22 +1,25 @@
-import { Box, Typography, Stack } from "@mui/material";
+import { Badge, Box, Button, Stack, Tooltip, Typography } from "@mui/material";
+import { gridClasses } from "@mui/x-data-grid";
 import {
-  GridToolbarColumnsButton,
-  GridToolbarContainer,
-  GridToolbarFilterButton,
+  ColumnsPanelTrigger,
+  FilterPanelTrigger,
+  Toolbar,
+  ToolbarButton,
+  useGridRootProps,
 } from "@mui/x-data-grid-pro";
+import type { ReactNode } from "react";
 import DocumentationIconLink from "src/components/DocumentationIconLink";
 
-/**
- * Custom toolbar for MUI DataGridPro for consistent titles, spacing, and layout
- *
- * @param {React.ReactNode} title - Main title displayed on the top left (string or JSX)
- * @param {React.ReactNode} primaryActionButton - Primary action button on top right
- * @param {React.ReactNode} secondaryActionButton - Optional secondary action button on top right
- * @param {boolean} showColumnsButton - Whether to show the DataGridPro columns settings button
- * @param {boolean} showFiltersButton - Whether to show the DataGridPro filters settings button
- * @param {string} documentationLink - Optional link to documentation
- * @param {React.ReactNode} children - Optional content for second row (forms, switches, buttons, etc.)
- */
+interface DataGridToolbarProps {
+  title?: ReactNode;
+  primaryActionButton?: ReactNode;
+  secondaryActionButton?: ReactNode;
+  showColumnsButton?: boolean;
+  showFiltersButton?: boolean;
+  documentationLink?: string | null;
+  children?: ReactNode;
+}
+
 const DataGridToolbar = ({
   title,
   primaryActionButton,
@@ -25,8 +28,11 @@ const DataGridToolbar = ({
   showFiltersButton = false,
   documentationLink = null,
   children,
-}) => {
+}: DataGridToolbarProps) => {
+  const rootProps = useGridRootProps();
   const hasSecondRow = !!children;
+  const ColumnSelectorIcon = rootProps.slots.columnSelectorIcon;
+  const OpenFilterButtonIcon = rootProps.slots.openFilterButtonIcon;
 
   return (
     <>
@@ -64,8 +70,9 @@ const DataGridToolbar = ({
             sx={{
               gap: 1,
               display: "flex",
-              alignItems: "center"
-            }}>
+              alignItems: "center",
+            }}
+          >
             <Typography variant="h2" color="primary">
               {title}
             </Typography>
@@ -93,17 +100,68 @@ const DataGridToolbar = ({
         {!!hasSecondRow && <Box>{children}</Box>}
       </Box>
       {showColumnsButton || showFiltersButton ? (
-        // TO DO: replace the GridToolbar components as they will be deprecated in MUI v9
-        <GridToolbarContainer
+        <Box
           sx={(theme) => ({
-            padding: `${theme.spacing(0.5)} ${theme.spacing(2)} ${theme.spacing(0)}`,
+            [`& > .${gridClasses.toolbar}`]: {
+              padding: `${theme.spacing(0.5)} ${theme.spacing(2)} ${theme.spacing(0)}`,
+              justifyContent: "flex-start",
+              minHeight: 0,
+              flex: "none",
+              borderBottom: 0,
+            },
           })}
         >
-          {showColumnsButton ? <GridToolbarColumnsButton /> : null}
-          {showFiltersButton ? <GridToolbarFilterButton /> : null}
-        </GridToolbarContainer>
+          <Toolbar>
+            {showColumnsButton && !rootProps.disableColumnSelector ? (
+              <Tooltip title={rootProps.localeText.toolbarColumnsLabel}>
+                <ColumnsPanelTrigger
+                  render={(triggerProps) => (
+                    <ToolbarButton
+                      {...triggerProps}
+                      render={
+                        <Button
+                          size="small"
+                          startIcon={<ColumnSelectorIcon />}
+                        />
+                      }
+                    >
+                      {rootProps.localeText.toolbarColumns}
+                    </ToolbarButton>
+                  )}
+                />
+              </Tooltip>
+            ) : null}
+            {showFiltersButton && !rootProps.disableColumnFilter ? (
+              <Tooltip title={rootProps.localeText.toolbarFiltersLabel}>
+                <FilterPanelTrigger
+                  render={(triggerProps, state) => (
+                    <ToolbarButton
+                      {...triggerProps}
+                      render={
+                        <Button
+                          size="small"
+                          startIcon={
+                            <Badge
+                              badgeContent={state.filterCount}
+                              color="primary"
+                            >
+                              <OpenFilterButtonIcon />
+                            </Badge>
+                          }
+                        />
+                      }
+                    >
+                      {rootProps.localeText.toolbarFilters}
+                    </ToolbarButton>
+                  )}
+                />
+              </Tooltip>
+            ) : null}
+          </Toolbar>
+        </Box>
       ) : null}
     </>
   );
 };
+
 export default DataGridToolbar;
