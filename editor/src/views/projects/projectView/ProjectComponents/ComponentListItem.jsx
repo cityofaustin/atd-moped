@@ -11,7 +11,7 @@ import IconButton from "@mui/material/IconButton";
 import ListItemText from "@mui/material/ListItemText";
 import { Grid, Chip } from "@mui/material";
 import ErrorOutlinedIcon from "@mui/icons-material/ErrorOutlined";
-import { COLORS } from "./mapStyleSettings";
+import { COLORS } from "src/styles/reusableMapStyles";
 import ProjectStatusBadge from "../ProjectStatusBadge";
 import {
   useComponentListItemText,

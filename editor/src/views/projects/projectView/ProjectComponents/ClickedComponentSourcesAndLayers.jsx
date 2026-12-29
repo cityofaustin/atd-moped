@@ -40,6 +40,7 @@ const ClickedComponentSourcesAndLayers = ({
           {...MAP_STYLES["component-lines-outline"].layerProps}
           id="clicked-component-lines-outline"
           layout={{
+            ...MAP_STYLES["component-lines-outline"].layerProps.layout,
             visibility: shouldHighlightLineComponent ? "visible" : "none",
           }}
         />

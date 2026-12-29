@@ -3,7 +3,7 @@ import {
   COLORS,
   pointsCircleRadiusStops,
   lineWidthStops,
-} from "src/views/projects/projectView/ProjectComponents/mapStyleSettings";
+} from "src/styles/reusableMapStyles";
 
 // Default Mapbox GL Draw styles with overrides from MUI theme
 // See https://github.com/mapbox/mapbox-gl-draw/blob/main/src/lib/theme.js

@@ -93,7 +93,7 @@ export default React.forwardRef(function ProjectsMap(
             ...MAP_STYLES["project-lines"].layerProps.paint,
             "line-color": !shouldShowSelectedProjects
               ? ["get", "color"]
-              : styleMapping.default.background,
+              : styleMapping.default.mapColor,
           }}
           id="project-lines"
         />
@@ -111,7 +111,7 @@ export default React.forwardRef(function ProjectsMap(
             ...MAP_STYLES["project-points"].layerProps.paint,
             "circle-color": !shouldShowSelectedProjects
               ? ["get", "color"]
-              : styleMapping.default.background,
+              : styleMapping.default.mapColor,
           }}
           id="project-points"
         />

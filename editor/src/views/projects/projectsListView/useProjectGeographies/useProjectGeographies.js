@@ -42,10 +42,8 @@ export const useProjectGeographies = ({
         const phaseKey =
           projectDataById[projectGeography.project_id]?.current_phase_key;
 
-        // Set color based on phase key or default if not defined
-        const statusBadgeColor = phaseKey
-          ? styleMapping[phaseKey]?.background
-          : styleMapping.default.background;
+        const phaseStyle =
+          styleMapping[phaseKey ?? "default"] ?? styleMapping.default;
 
         const projectGeographyFeature = {
           id: projectGeography.project_id,
@@ -53,7 +51,7 @@ export const useProjectGeographies = ({
           geometry: projectGeography.geography,
           properties: {
             ...(projectGeography.attributes ? projectGeography.attributes : {}),
-            color: statusBadgeColor,
+            color: phaseStyle.mapColor,
           },
         };
 

@@ -2,7 +2,7 @@ import { createTheme } from "@mui/material";
 import shadows from "./shadows";
 import typography from "./typography";
 
-const baseColors = {
+export const baseColors = {
   black: "#000",
   white: "#fff",
   textPrimary: "#212121",
@@ -14,19 +14,30 @@ const baseColors = {
   },
 };
 
-export const phaseColors = {
-  default: "#e0e0e0",
-  warning: "#ffb74d",
-  success: "#81c784",
-  info: "#4fc3f7",
-  error: "#e57373",
+export const phaseMapColors = {
+  success: "#4caf50",
+  warning: "#ff9800",
+  info: "#0288d1",
+  error: "#f44336",
   potentialAndOnHold: "#9e9e9e",
+  default: "#e0e0e0",
+};
+
+export const phaseChipColors = {
+  success: "#4caf50",
+  warning: "#ff9800",
+  info: "#118fd3",
+  error: "#f44a3e",
+  potentialAndOnHold: "#b0b0b0",
+  default: "#e0e0e0",
 };
 
 const mapColors = {
   black: baseColors.black,
   white: baseColors.white,
-  grey: phaseColors.default,
+  // Muted (unselected) features on the project list map. Kept separate from
+  // phaseMapColors.default so changing the Unknown phase color doesn't change it.
+  grey: "#e0e0e0",
   mutedGray: "#a6a2a2",
   pinkBright: "#fc0885",
   pinkLight: "#fc74ba",
@@ -87,7 +98,7 @@ const theme = createTheme({
       main: "#ff6549",
     },
     error: {
-      light: phaseColors.error,
+      light: "#e57373",
       main: "#f44336",
       dark: "#d32f2f",
     },
@@ -95,7 +106,6 @@ const theme = createTheme({
       primary: baseColors.textPrimary,
       secondary: baseColors.textSecondary,
     },
-    phase: phaseColors,
     map: {
       ...mapColors,
       transparent: "rgba(0,0,0,0)",

@@ -8,13 +8,11 @@ const getChipContrast = (phaseKey) => {
   return getContrastRatio(color, background);
 };
 
-const phasesMeetingAA = ["potential", "on_hold", "construction", "default"];
-
-/**
- * Known gaps: white text on green, blue or red chips.
- * When one of these is fixed, its test fails. Move it to phasesMeetingAA.
- */
-const phasesBelowAA = [
+const phasesMeetingAA = [
+  "potential",
+  "on_hold",
+  "construction",
+  "default",
   "planned",
   "preliminary_engineering",
   "scoping",
@@ -39,14 +37,8 @@ describe("phase chip text contrast", () => {
     );
   });
 
-  it.fails.each(phasesBelowAA)("%s is a known gap", (phaseKey) => {
-    expect(getChipContrast(phaseKey)).toBeGreaterThanOrEqual(
-      WCAG_AA_MIN_CONTRAST
-    );
-  });
-
   it("checks every phase, so a new phase can't skip this test", () => {
-    expect([...phasesMeetingAA, ...phasesBelowAA].sort()).toEqual(
+    expect([...phasesMeetingAA].sort()).toEqual(
       Object.keys(styleMapping).sort()
     );
   });

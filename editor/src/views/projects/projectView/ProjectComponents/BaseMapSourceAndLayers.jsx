@@ -1,6 +1,6 @@
 import { Source, Layer } from "react-map-gl/mapbox";
 import { basemaps } from "./mapSettings";
-import { COLORS } from "./mapStyleSettings";
+import { COLORS } from "src/styles/reusableMapStyles";
 
 /**
  * Component that renders Mapbox source and layers needed for the aerial basemap

@@ -15,14 +15,14 @@ jobs:
     name: Apply Migrations and Metadata
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v7
         name: "Setup Python"
         with:
           python-version: "3.8"
           architecture: "x64"
       # Get the code first
       - name: "Checkout Code"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       # Then install the AWC CLI tools & boto3
       - name: "Install AWS Cli & Hasura CLI"
         run: |
@@ -55,7 +55,7 @@ jobs:
     if: always()
     steps:
       - name: "Checkout Code"
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: "Install AWS CLI v2"
         run: |

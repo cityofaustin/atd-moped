@@ -10,7 +10,7 @@ import { signIn, signInWithRedirect, signOut } from "aws-amplify/auth";
 import { AuthContext, type AuthState } from "src/auth/auth";
 import { getHighestRole } from "src/auth/claims";
 import { getCognitoSession } from "src/auth/session";
-import { fetchMopedUser } from "src/auth/mopedUser";
+import { fetchMopedUser, MopedUserRejectedError } from "src/auth/mopedUser";
 
 /**
  * Auth provider for the app. The Amplify Hub listener is the source of truth for
@@ -53,8 +53,17 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       setState({ status: "authenticated", role, mopedUser });
     } catch (error) {
+      if (error instanceof MopedUserRejectedError) {
+        console.error("Moped user record rejected: ", error);
+        await signOut();
+        return;
+      }
+
+      // The request didn't complete: a network failure, or the user left the
+      // page before sign-in finished. Keep the tokens so the next page load can
+      // sign back in. Signing out here deleted them and logged the user out.
       console.error("Error fetching Moped user record: ", error);
-      await signOut();
+      setState({ status: "unauthenticated" });
     }
   }, []);
 

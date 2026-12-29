@@ -1,33 +1,13 @@
 import { MIN_SELECT_FEATURE_ZOOM } from "./mapSettings";
-import theme from "src/theme/index";
+import {
+  COLORS,
+  pointsCircleRadiusStops,
+  lineOutlineWidthStops,
+  lineWidthStops,
+} from "src/styles/reusableMapStyles";
 
 export const MAPBOX_PADDING_PIXELS = 10;
 export const MAPBOX_CONTROL_BUTTON_WIDTH = 29;
-
-export const COLORS = theme.palette.map;
-
-export const pointsCircleRadiusStops = {
-  stops: [
-    // [zoom level, circle radius]
-    [10, 1],
-    [20, 12],
-  ],
-};
-
-export const lineWidthStops = {
-  stops: [
-    // [zoom level, line width]
-    [10, 2],
-    [20, 10],
-  ],
-};
-
-export const lineOutlineWidthStops = {
-  stops: [
-    [10, 4],
-    [20, 12],
-  ],
-};
 
 /**
  * Sets the interactivity and styles of the map layers
