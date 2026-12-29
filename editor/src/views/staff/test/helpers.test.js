@@ -1,10 +1,48 @@
 import {
+  formatApiErrors,
   passwordLooksGood,
   roleLooksGood,
   transformFormDataIntoDatabaseTypes,
   isUserNonLoginUser,
 } from "../helpers";
 import { nonLoginUserRole } from "src/auth/claims";
+
+/**
+ * Cerberus messages as the Moped API returns them, quoting the regexes in
+ * api/users/validation.py. Copied from a run of that schema.
+ */
+const emailRegexError =
+  "value does not match regex '^[a-zA-Z0-9_.'+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$'";
+const passwordRegexError =
+  "value does not match regex '^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{12,}$'";
+
+describe("formatApiErrors()", () => {
+  it("translates the email format error", () => {
+    expect(formatApiErrors([emailRegexError])).toBe("not a valid email format");
+  });
+
+  it("translates the password complexity error", () => {
+    expect(formatApiErrors([passwordRegexError])).toContain(
+      "password must be at least 12 characters long"
+    );
+  });
+
+  it("never shows an admin a raw regex", () => {
+    const formatted = formatApiErrors([emailRegexError, passwordRegexError]);
+
+    expect(formatted).not.toContain("regex");
+  });
+
+  it("passes through an error it has no translation for", () => {
+    expect(formatApiErrors(["unknown field 'nope'"])).toBe(
+      "unknown field 'nope'"
+    );
+  });
+
+  it("returns null when there are no errors", () => {
+    expect(formatApiErrors(undefined)).toBe(null);
+  });
+});
 
 describe("passwordLooksGood()", () => {
   it("returns false for invalid passwords", () => {

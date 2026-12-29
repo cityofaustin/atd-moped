@@ -68,8 +68,12 @@ export function useUserApi() {
   return { result, error, setError, loading, setLoading, requestApi };
 }
 
+/**
+ * Cerberus quotes the schema's own regex in its message, so these keys have to
+ * match api/users/validation.py exactly. Update them together.
+ */
 const errorsToTranslate = {
-  "value does not match regex '^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$'":
+  "value does not match regex '^[a-zA-Z0-9_.'+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$'":
     "not a valid email format",
   "value does not match regex '^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{12,}$'":
     "password must be at least 12 characters long, include at least one lowercase letter, one uppercase letter, one number, and one special character: _-!@%^~?.:&()[]$",
