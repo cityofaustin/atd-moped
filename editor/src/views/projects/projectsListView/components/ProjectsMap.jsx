@@ -126,6 +126,7 @@ export default React.forwardRef(function ProjectsMap(
         <Layer
           {...MAP_STYLES["project-lines-muted"].layerProps}
           layout={{
+            ...MAP_STYLES["project-lines-muted"].layerProps.layout,
             visibility: shouldShowSelectedProjects ? "visible" : "none",
           }}
           id="project-lines-muted"
@@ -156,6 +157,7 @@ export default React.forwardRef(function ProjectsMap(
         <Layer
           {...MAP_STYLES["project-lines-outline"].layerProps}
           layout={{
+            ...MAP_STYLES["project-lines-outline"].layerProps.layout,
             visibility: shouldShowSelectedProjects ? "visible" : "none",
           }}
           id="project-lines-outline-selected"
@@ -163,13 +165,14 @@ export default React.forwardRef(function ProjectsMap(
         <Layer
           {...MAP_STYLES["project-lines"].layerProps}
           layout={{
+            ...MAP_STYLES["project-lines"].layerProps.layout,
             visibility: shouldShowSelectedProjects ? "visible" : "none",
           }}
           id="project-lines-selected"
         />
       </Source>
 
-      {/* Selected line project features */}
+      {/* Selected point project features */}
       <Source
         id="projects-selected-points-geographies"
         type="geojson"
