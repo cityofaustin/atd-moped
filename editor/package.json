@@ -41,7 +41,7 @@
     "@turf/center": "^6.5.0",
     "@turf/circle": "^6.5.0",
     "aws-amplify": "^6.20.0",
-    "axios": "^1.16.0",
+    "axios": "^1.22.0",
     "date-fns": "^4.4.0",
     "dompurify": "^3.5.0",
     "filepond": "^4.32.14",
