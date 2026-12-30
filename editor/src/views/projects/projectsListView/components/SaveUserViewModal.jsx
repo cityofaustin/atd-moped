@@ -60,7 +60,7 @@ const SaveUserViewModal = ({
         // close modal upon successful save
         onClose();
         setIsViewSaved(true);
-        handleSnackbar(true, "View saved to dashboard", "success", undefined, {
+        handleSnackbar(true, "View saved to Dashboard", "success", undefined, {
           url: "/moped/dashboard?tab=saved_views",
           message: "Open saved views",
         });
