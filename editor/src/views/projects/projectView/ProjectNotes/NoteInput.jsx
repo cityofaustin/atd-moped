@@ -184,10 +184,21 @@ const NoteInput = ({
           <LexicalComposer initialConfig={initialConfig}>
             <ToolbarPlugin noteAddSuccess={noteAddSuccess} />
             <Box
-              sx={{
+              sx={(theme) => ({
                 pt: 2,
                 position: "relative",
-              }}
+                ...(validationErrors && {
+                  "& .MuiPaper-root": {
+                    border: `1px solid ${theme.palette.error.main}`,
+                  },
+                  "& .MuiPaper-root:focus-within": {
+                    border: `1px solid ${theme.palette.error.main}`,
+                  },
+                  '& .MuiPaper-root [contenteditable="true"]:focus': {
+                    outline: "none",
+                  },
+                }),
+              })}
             >
               <RichTextPlugin
                 contentEditable={
