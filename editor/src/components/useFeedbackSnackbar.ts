@@ -1,11 +1,18 @@
 import { useCallback, useState, type SyntheticEvent } from "react";
 import type { AlertProps, SnackbarCloseReason } from "@mui/material";
 
+export interface SnackbarAction {
+  url: string;
+  message: string;
+}
+
 export interface SnackbarState {
   /** Whether the snackbar is open */
   open: boolean;
   /** The message to display in the snackbar */
   message: string;
+  /** Optional link action displayed alongside the message */
+  action?: SnackbarAction;
   /** The MUI Alert severity ("success", "error", "warning", "info") */
   severity: AlertProps["severity"] | "";
 }
@@ -21,7 +28,8 @@ export type HandleSnackbar = (
   open: boolean,
   message: string,
   severity: AlertProps["severity"] | "",
-  error?: unknown
+  error?: unknown,
+  action?: SnackbarAction
 ) => void;
 
 /**
@@ -51,7 +59,7 @@ export const useFeedbackSnackbar = () => {
    * Wrapper around snackbar state setter
    */
   const handleSnackbar: HandleSnackbar = useCallback(
-    (open, message, severity, error) => {
+    (open, message, severity, error, action) => {
       // if there is an error, render error message,
       // otherwise, render success message
       if (error) {
@@ -59,6 +67,7 @@ export const useFeedbackSnackbar = () => {
           open: open,
           message: `${message}. Refresh the page to try again.`,
           severity: severity,
+          action: undefined,
         });
         console.error(error);
       } else {
@@ -66,6 +75,7 @@ export const useFeedbackSnackbar = () => {
           open: open,
           message: message,
           severity: severity,
+          action: action,
         });
       }
     },
@@ -80,7 +90,12 @@ export const useFeedbackSnackbar = () => {
       return;
     }
 
-    setSnackbarState({ open: false, message: "", severity: "" });
+    setSnackbarState({
+      open: false,
+      message: "",
+      severity: "",
+      action: undefined,
+    });
   };
 
   return { snackbarState, handleSnackbar, handleSnackbarClose };
