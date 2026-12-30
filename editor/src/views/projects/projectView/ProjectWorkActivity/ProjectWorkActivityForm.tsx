@@ -32,14 +32,38 @@ import {
   useDefaultValues,
   activityValidationSchema,
   IMPLEMENTATION_WORKGROUP_OPTIONS,
+  type OnSubmitCallback,
+  type TaskOrderOption,
+  type WorkActivityFormValues,
 } from "src/views/projects/projectView/ProjectWorkActivity/utils/form";
+import {
+  type EditableWorkActivity,
+  type TaskOrder,
+} from "src/views/projects/projectView/ProjectWorkActivity/helpers";
+import { type HandleSnackbar } from "src/components/useFeedbackSnackbar";
 import theme from "src/theme";
+
+/** Return type of useSocrataJson when fetching task orders */
+type TaskOrdersResponse = {
+  data: TaskOrder[] | null;
+  loading: boolean;
+  error: string | null;
+};
+
+interface ProjectWorkActivitiesFormProps {
+  /** The work activity to edit, or the starting values for a new one */
+  activity: EditableWorkActivity;
+  /** Fires after the work activity saves successfully */
+  onSubmitCallback: OnSubmitCallback;
+  /** Function to handle snackbar notifications for user feedback */
+  handleSnackbar: HandleSnackbar;
+}
 
 const ProjectWorkActivitiesForm = ({
   activity,
   onSubmitCallback,
   handleSnackbar,
-}) => {
+}: ProjectWorkActivitiesFormProps) => {
   /** Status lookup values */
   const {
     loading: loadingStatuses,
@@ -48,11 +72,14 @@ const ProjectWorkActivitiesForm = ({
   } = useQuery(WORK_ACTIVITY_STATUSES_QUERY);
 
   /** Fetch task order lookup values from Socrata */
+  // @ts-expect-error Migrating socrataHelpers to TS captured in #31002
+  const taskOrdersResponse: TaskOrdersResponse =
+    useSocrataJson(SOCRATA_ENDPOINT);
   const {
     data: taskOrderData,
     loading: loadingTaskOrders,
     error: errorTaskOrders,
-  } = useSocrataJson(SOCRATA_ENDPOINT);
+  } = taskOrdersResponse;
 
   /** misc form settings */
   const isNewActivity = !activity.id;
@@ -65,7 +92,7 @@ const ProjectWorkActivitiesForm = ({
     handleSubmit,
     control,
     formState: { isDirty, isValid, errors: formErrors },
-  } = useForm({
+  } = useForm<WorkActivityFormValues>({
     defaultValues: {
       ...defaultValues,
     },
@@ -75,7 +102,7 @@ const ProjectWorkActivitiesForm = ({
 
   /** Formats array of task order objects into value prop of multiselect component */
   const taskOrderValueHandler = useCallback(
-    (valueArray) => {
+    (valueArray: TaskOrder[] | null) => {
       if (!valueArray) {
         // handles when saved value is null
         return [];
@@ -90,9 +117,10 @@ const ProjectWorkActivitiesForm = ({
     [taskOrderOptions]
   );
 
-  const [mutate, mutationState] = useMutation(
-    isNewActivity ? ADD_WORK_ACTIVITY : UPDATE_WORK_ACTIVITY
-  );
+  const [addWorkActivity, addMutationState] = useMutation(ADD_WORK_ACTIVITY);
+  const [updateWorkActivity, updateMutationState] =
+    useMutation(UPDATE_WORK_ACTIVITY);
+  const mutationState = isNewActivity ? addMutationState : updateMutationState;
 
   if (errorStatuses || errorTaskOrders || mutationState.error) {
     return (
@@ -119,10 +147,10 @@ const ProjectWorkActivitiesForm = ({
       onSubmit={handleSubmit((data) =>
         onSubmitActivity({
           data,
-          mutate,
+          addWorkActivity,
+          updateWorkActivity,
           onSubmitCallback,
           handleSnackbar,
-          isNewActivity,
         })
       )}
       autoComplete="off"
@@ -147,6 +175,7 @@ const ProjectWorkActivitiesForm = ({
             <InputLabel id="status-label" required={true}>
               Status
             </InputLabel>
+            {/* @ts-expect-error Migrating ControlledSelect to TS captured in #30537 */}
             <ControlledSelect
               control={control}
               id="status"
@@ -164,6 +193,7 @@ const ProjectWorkActivitiesForm = ({
         </Grid>
         <Grid size={12}>
           <FormControl fullWidth error={!!formErrors?.workgroup_contractor}>
+            {/* @ts-expect-error Migrating ControlledAutocomplete to TS captured in #30536 */}
             <ControlledAutocomplete
               control={control}
               name="workgroup_contractor"
@@ -172,7 +202,7 @@ const ProjectWorkActivitiesForm = ({
               freeSolo
               autoSelect
               error={formErrors?.workgroup_contractor}
-              valueHandler={(value) => value || null}
+              valueHandler={(value: string | null) => value || null}
             />
             {formErrors?.workgroup_contractor && (
               <FormHelperText>
@@ -189,7 +219,7 @@ const ProjectWorkActivitiesForm = ({
               name="contract_number"
               control={control}
               size="small"
-              error={formErrors?.contract_number}
+              error={!!formErrors?.contract_number}
             />
             {formErrors?.contract_number && (
               <FormHelperText>
@@ -235,6 +265,7 @@ const ProjectWorkActivitiesForm = ({
         </Grid>
         <Grid size={12}>
           <FormControl fullWidth>
+            {/* @ts-expect-error Migrating ControlledAutocomplete to TS captured in #30536 */}
             <ControlledAutocomplete
               control={control}
               name="task_orders"
@@ -245,7 +276,9 @@ const ProjectWorkActivitiesForm = ({
               valueHandler={taskOrderValueHandler}
               filterOptions={filterOptions}
               isOptionEqualToValue={isTaskOrderOptionEqualToValue}
-              getOptionLabel={(option) => option?.label || ""}
+              getOptionLabel={(option: TaskOrderOption | null) =>
+                option?.label || ""
+              }
               error={formErrors?.task_orders}
             />
           </FormControl>

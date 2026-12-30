@@ -20,7 +20,10 @@ import {
   type SavedFundingRow,
   type AttachedFilesType,
 } from "src/views/projects/projectView/ProjectFunding/helpers";
-import { type WorkActivityRecordType } from "src/views/projects/projectView/ProjectWorkActivity/helpers";
+import {
+  type WorkActivityFileConnectionData,
+  type WorkActivityRecordType,
+} from "src/views/projects/projectView/ProjectWorkActivity/helpers";
 
 type FundingFilesType = "moped_funding_files" | "ecapris_funding_files";
 type WorkActivityFilesType = "work_activity_files";
@@ -39,7 +42,7 @@ interface ProjectFilesAttachmentDialogProps {
   /** Refetch project data after attaching/detaching files */
   refetch: () => void;
   /** Lookup data for file types */
-  dataLookups: GetFundingLookupsQuery;
+  dataLookups: Pick<GetFundingLookupsQuery, "moped_file_types"> | undefined;
   /** the graphql mutation used to add a new file */
   addFileMutation: DocumentNode;
   /** the graphql mutation used to associate an existing file with the record */
@@ -47,7 +50,8 @@ interface ProjectFilesAttachmentDialogProps {
   /** file type relationship name */
   filesType: FilesType;
   /** additional file specific information needed in mutation */
-  fileConnectionData: FileConnectionData | null;
+  fileConnectionData:
+    FileConnectionData | WorkActivityFileConnectionData | null;
   /**  */
   fileAttachmentParentRecord: SavedFundingRow | WorkActivityRecordType;
 }

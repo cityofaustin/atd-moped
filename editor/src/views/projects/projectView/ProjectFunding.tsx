@@ -40,7 +40,6 @@ const ProjectFunding = ({
       </Grid>
       <Grid size={12}>
         <ProjectWorkActivitiesTable
-          // @ts-expect-error - Migrating work activities table is captured in issue #29951
           projectId={projectId}
           handleSnackbar={handleSnackbar}
         />

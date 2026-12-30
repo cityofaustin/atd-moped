@@ -1,8 +1,12 @@
 import { useMemo, useState, useCallback } from "react";
-import { useParams } from "react-router";
-import { useQuery, useMutation } from "@apollo/client";
+import { type ApolloQueryResult, useQuery, useMutation } from "@apollo/client";
 import CircularProgress from "@mui/material/CircularProgress";
 import { Button, Divider, Stack, IconButton } from "@mui/material";
+import {
+  type GridColDef,
+  type GridColumnVisibilityModel,
+  type GridEventListener,
+} from "@mui/x-data-grid-pro";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import AttachFileOutlinedIcon from "@mui/icons-material/AttachFileOutlined";
 import MopedDataGrid from "src/components/DataGridPro/MopedDataGrid";
@@ -24,7 +28,28 @@ import DeleteConfirmationModal from "src/views/projects/projectView/DeleteConfir
 import ProjectFilesAttachmentDialog from "src/components/ProjectFilesAttachmentDialog";
 import AttachedFile from "src/components/AttachedFile";
 import FormattedDateString from "src/utils/FormattedDateString";
-import { createWorkActivityFileConnectionData } from "src/views/projects/projectView/ProjectWorkActivity/helpers";
+import {
+  createWorkActivityFileConnectionData,
+  type EditableWorkActivity,
+  type WorkActivityRecordType,
+} from "src/views/projects/projectView/ProjectWorkActivity/helpers";
+import { type OnSubmitCallback } from "src/views/projects/projectView/ProjectWorkActivity/utils/form";
+import { type HandleSnackbar } from "src/components/useFeedbackSnackbar";
+import { type ProjectWorkActivityQuery } from "src/gql/graphql";
+
+type WorkActivityColumn = GridColDef<WorkActivityRecordType> & {
+  /** Whether the column shows before a user saves their own column settings */
+  defaultVisible: boolean;
+};
+
+interface UseColumnsProps {
+  deleteInProgress: boolean;
+  onDeleteActivity: (id: number) => void;
+  setEditActivity: (activity: EditableWorkActivity) => void;
+  handleFileAttachmentClick: (id: number) => () => void;
+  refetch: () => Promise<ApolloQueryResult<ProjectWorkActivityQuery>>;
+  handleSnackbar: HandleSnackbar;
+}
 
 /** Hook that provides memoized column settings */
 const useColumns = ({
@@ -34,7 +59,7 @@ const useColumns = ({
   handleFileAttachmentClick,
   refetch,
   handleSnackbar,
-}) =>
+}: UseColumnsProps): WorkActivityColumn[] =>
   useMemo(() => {
     return [
       {
@@ -72,7 +97,8 @@ const useColumns = ({
         field: "task_orders",
         defaultVisible: true,
         width: 200,
-        valueGetter: (field) => field?.map((tk) => tk.display_name).join(", "),
+        valueGetter: (value: WorkActivityRecordType["task_orders"]) =>
+          value?.map((tk) => tk.display_name).join(", "),
         renderCell: ({ row }) => (
           <div>
             {row.task_orders?.map((tk) => (
@@ -84,6 +110,7 @@ const useColumns = ({
       {
         headerName: "Files",
         field: "file_url",
+        defaultVisible: true,
         minWidth: 175,
         flex: 1,
         editable: false,
@@ -121,7 +148,9 @@ const useColumns = ({
         headerName: "Status",
         field: "moped_work_activity_status",
         defaultVisible: true,
-        valueGetter: (field) => field.name,
+        valueGetter: (
+          value: WorkActivityRecordType["moped_work_activity_status"]
+        ) => value.name,
         width: 150,
       },
       {
@@ -129,8 +158,8 @@ const useColumns = ({
         field: "contract_amount",
         width: 150,
         defaultVisible: true,
-        valueGetter: (field) =>
-          isNaN(parseInt(field)) ? null : currencyFormatter.format(field),
+        valueGetter: (value: WorkActivityRecordType["contract_amount"]) =>
+          value === null ? null : currencyFormatter.format(value),
       },
       {
         headerName: "Status update",
@@ -143,7 +172,9 @@ const useColumns = ({
         field: "updated_by_user",
         width: 150,
         defaultVisible: true,
-        valueGetter: (field) => getUserFullName(field),
+        valueGetter: (value: WorkActivityRecordType["updated_by_user"]) =>
+          // @ts-expect-error Migrating userNames to TS captured in #31003
+          getUserFullName(value),
       },
       {
         headerName: "Updated at",
@@ -167,7 +198,7 @@ const useColumns = ({
         defaultVisible: true,
         width: 110,
         type: "actions",
-        renderCell: ({ id, row }) => {
+        renderCell: ({ row }) => {
           // do we want to use data grid actions
           return deleteInProgress ? (
             <CircularProgress color="primary" size={20} />
@@ -183,14 +214,14 @@ const useColumns = ({
               <IconButton
                 aria-label="attachment"
                 sx={{ color: "inherit", padding: "5px" }}
-                onClick={handleFileAttachmentClick(id)}
+                onClick={handleFileAttachmentClick(row.id)}
               >
                 <AttachFileOutlinedIcon />
               </IconButton>
               <IconButton
                 aria-label="delete"
                 sx={{ color: "inherit", padding: "5px" }}
-                onClick={() => onDeleteActivity(id)}
+                onClick={() => onDeleteActivity(row.id)}
               >
                 <DeleteOutlinedIcon />
               </IconButton>
@@ -208,16 +239,27 @@ const useColumns = ({
     handleSnackbar,
   ]);
 
-const ProjectWorkActivitiesTable = ({ handleSnackbar }) => {
-  const [editActivity, setEditActivity] = useState(null);
-  const { projectId } = useParams();
+interface ProjectWorkActivitiesTableProps {
+  /** The project ID for which to display work activities */
+  projectId: number;
+  /** Function to handle snackbar notifications for user feedback */
+  handleSnackbar: HandleSnackbar;
+}
+
+const ProjectWorkActivitiesTable = ({
+  projectId,
+  handleSnackbar,
+}: ProjectWorkActivitiesTableProps) => {
+  const [editActivity, setEditActivity] = useState<EditableWorkActivity | null>(
+    null
+  );
 
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
     useState(false);
-  const [activityToDelete, setActivityToDelete] = useState(null);
+  const [activityToDelete, setActivityToDelete] = useState<number | null>(null);
 
   /* File attachment state and handlers */
-  const [fileAttachmentId, setFileAttachmentId] = useState(null);
+  const [fileAttachmentId, setFileAttachmentId] = useState<number | null>(null);
   const [isFileAttachmentDialogOpen, setIsFileAttachmentDialogOpen] =
     useState(false);
 
@@ -233,11 +275,13 @@ const ProjectWorkActivitiesTable = ({ handleSnackbar }) => {
   const [deleteContract, { loading: deleteInProgress }] =
     useMutation(DELETE_WORK_ACTIVITY);
 
-  const activities = data?.moped_proj_work_activity;
+  // Codegen types the task_orders jsonb column as unknown, so assert the shape that we save in it
+  const activities = data?.moped_proj_work_activity as
+    WorkActivityRecordType[] | undefined;
 
   const onClickAddActivity = () => setEditActivity({ project_id: projectId });
 
-  const onDeleteActivity = useCallback((id) => {
+  const onDeleteActivity = useCallback((id: number) => {
     setActivityToDelete(id);
     setIsDeleteConfirmationOpen(true);
   }, []);
@@ -257,20 +301,20 @@ const ProjectWorkActivitiesTable = ({ handleSnackbar }) => {
     }
   }, [activityToDelete, deleteContract, refetch, handleSnackbar]);
 
-  const onSubmitCallback = ({ mutation }) => {
+  const onSubmitCallback: OnSubmitCallback = ({ mutation }) => {
     refetch().then(() => {
       setEditActivity(null);
-      if (mutation.data.update_moped_proj_work_activity_by_pk) {
+      if (mutation.data?.update_moped_proj_work_activity_by_pk) {
         handleSnackbar(true, "Work activity updated", "success");
       }
-      if (mutation.data.insert_moped_proj_work_activity_one) {
+      if (mutation.data?.insert_moped_proj_work_activity_one) {
         handleSnackbar(true, "Work activity added", "success");
       }
     });
   };
 
   const handleFileAttachmentClick = useCallback(
-    (id) => () => {
+    (id: number) => () => {
       setFileAttachmentId(id);
       setIsFileAttachmentDialogOpen(true);
     },
@@ -281,8 +325,7 @@ const ProjectWorkActivitiesTable = ({ handleSnackbar }) => {
    * Finds work activity record in table that corresponds to the row id of row interacting with the file attachment dialog
    */
   const fileAttachmentParentRecord = useMemo(
-    () =>
-      activities ? activities.find((row) => row.id === fileAttachmentId) : {},
+    () => activities?.find((row) => row.id === fileAttachmentId),
     [activities, fileAttachmentId]
   );
 
@@ -296,7 +339,9 @@ const ProjectWorkActivitiesTable = ({ handleSnackbar }) => {
   });
 
   // Open activity edit modal when double clicking in a cell
-  const doubleClickListener = (params) => {
+  const doubleClickListener: GridEventListener<"cellDoubleClick"> = (
+    params
+  ) => {
     setEditActivity(params.row);
   };
 
@@ -306,7 +351,7 @@ const ProjectWorkActivitiesTable = ({ handleSnackbar }) => {
    */
   const defaultHiddenColumnSettings = useMemo(
     () =>
-      columns.reduce((settings, column) => {
+      columns.reduce<GridColumnVisibilityModel>((settings, column) => {
         settings[column.field] = column.defaultVisible;
         return settings;
       }, {}),
@@ -321,8 +366,9 @@ const ProjectWorkActivitiesTable = ({ handleSnackbar }) => {
   return (
     <>
       <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <MopedDataGrid
+        <MopedDataGrid<WorkActivityRecordType>
           columns={columns}
+          // @ts-expect-error Migrating localStorageHelpers to TS captured in #31000
           columnVisibilityModel={hiddenColumns}
           onColumnVisibilityModelChange={(newModel) =>
             setHiddenColumns(newModel)
@@ -332,11 +378,13 @@ const ProjectWorkActivitiesTable = ({ handleSnackbar }) => {
           rows={activities || []}
           loading={loading || !data}
           slots={{
+            // @ts-expect-error Replace DataGridToolbar with Toolbar and migrate; captured in issue #29887
             toolbar: DataGridToolbar,
           }}
           slotProps={{
             toolbar: {
               title: "Work activities",
+              // @ts-expect-error Replace DataGridToolbar with Toolbar and migrate; captured in issue #29887
               primaryActionButton: (
                 <Button
                   variant="contained"
