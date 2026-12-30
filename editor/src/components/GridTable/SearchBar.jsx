@@ -2,13 +2,12 @@ import React from "react";
 import {
   TextField,
   InputAdornment,
-  SvgIcon,
   Icon,
   IconButton,
   CircularProgress,
   useTheme,
 } from "@mui/material";
-import { Search as SearchIcon } from "react-feather";
+import SearchIcon from "@mui/icons-material/Search";
 import FiltersChips from "./FiltersChips";
 
 /**
@@ -132,9 +131,7 @@ const SearchBar = ({
           input: {
             startAdornment: (
               <InputAdornment position="start">
-                <SvgIcon fontSize="small" color="action">
-                  <SearchIcon />
-                </SvgIcon>
+                <SearchIcon fontSize="small" color="action" />
               </InputAdornment>
             ),
             endAdornment: (
